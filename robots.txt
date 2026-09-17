@@ -1,0 +1,13 @@
+# robots.txt for Shehan Kavinda's Portfolio
+User-agent: *
+Allow: /
+
+# Direct Googlebot and Bingbot to the full index
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Sitemap reference (supports both custom domain and hosting deployments)
+Sitemap: /sitemap.xml
