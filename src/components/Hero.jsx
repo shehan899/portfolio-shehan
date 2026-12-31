@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react'
 import { trackHubble } from '../scene/trackHubble'
 import { ArrowUpRight, Download, ArrowDown } from 'lucide-react'
 import { personalInfo as info, educationAndCertifications } from '../data/portfolioData'
+import { handleSectionLinkClick } from '../utils/navigation'
 
 function Hero({ onOpenCV }) {
   const section = useRef(null)
@@ -53,13 +54,21 @@ function Hero({ onOpenCV }) {
           intuitive, scalable applications.
         </p>
         <div className="actions">
-          <a href="#projects" className="primary">
+          <a
+            href="#projects"
+            className="primary"
+            onClick={(e) => handleSectionLinkClick(e, 'projects')}
+          >
             View Projects <ArrowUpRight size={18} />
           </a>
           <button type="button" onClick={onOpenCV}>
             Download CV <Download size={16} />
           </button>
-          <a className="touch" href="#contact">
+          <a
+            className="touch"
+            href="#contact"
+            onClick={(e) => handleSectionLinkClick(e, 'contact')}
+          >
             Get in touch <ArrowUpRight size={16} />
           </a>
         </div>
@@ -72,7 +81,12 @@ function Hero({ onOpenCV }) {
           ))}
         </dl>
       </div>
-      <a className="scroll" href="#about" aria-label="Scroll to About">
+      <a
+        className="scroll"
+        href="#about"
+        aria-label="Scroll to About"
+        onClick={(e) => handleSectionLinkClick(e, 'about')}
+      >
         <ArrowDown size={19} />
       </a>
     </section>

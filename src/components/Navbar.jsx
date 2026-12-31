@@ -1,5 +1,10 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+import {
+  getLockedNavigationTarget,
+  handleSectionLinkClick,
+  subscribeNavigationActive,
+} from '../utils/navigation'
 
 const links = ['About', 'Skills', 'Experience', 'Projects', 'Education', 'Contact']
 
@@ -29,24 +34,44 @@ function Navbar() {
     function update() {
       rafId = 0
       const y = scrollY
-      const id =
-        y + innerHeight >= end - 3
-          ? 'contact'
-          : positions.findLast((s) => s.top < y + innerHeight * 0.36)?.id || 'hero'
-      if (current !== id) {
-        current = id
-        setActive(id)
-      }
       const nextSolid = y > 12
       if (solid !== nextSolid) {
         solid = nextSolid
         setScrolled(nextSolid)
+      }
+
+      const locked = getLockedNavigationTarget()
+      if (locked) {
+        if (current !== locked) {
+          current = locked
+          setActive(locked)
+        }
+        return
+      }
+
+      const headerH = document.querySelector('.site > header')?.getBoundingClientRect().height || 80
+      const probe = y + headerH + Math.min(140, innerHeight * 0.22)
+      const id =
+        y < 40
+          ? 'hero'
+          : y + innerHeight >= end - 4
+            ? 'contact'
+            : positions.findLast((s) => s.top <= probe)?.id || 'hero'
+
+      if (current !== id) {
+        current = id
+        setActive(id)
       }
     }
 
     function onScroll() {
       if (!rafId) rafId = requestAnimationFrame(update)
     }
+
+    const unsubscribeNav = subscribeNavigationActive((id) => {
+      current = id
+      setActive(id)
+    })
 
     const observer = new ResizeObserver(measure)
     for (const el of [...sections, document.body]) observer.observe(el)
@@ -55,6 +80,7 @@ function Navbar() {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
+      unsubscribeNav()
       observer.disconnect()
       window.removeEventListener('scroll', onScroll)
     }
@@ -84,7 +110,11 @@ function Navbar() {
       }}
     >
       <div className="wrap bar">
-        <a className="brand" href="#hero" onClick={() => setOpen(false)}>
+        <a
+          className="brand"
+          href="#hero"
+          onClick={(e) => handleSectionLinkClick(e, 'hero', () => setOpen(false))}
+        >
           <img className="signature" src="./favicon.svg?v=4" alt="" width="33" height="36" />
           Shehan Kavinda
         </a>
@@ -100,17 +130,20 @@ function Navbar() {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="links" className={open ? 'open' : ''} aria-label="Primary">
-          {links.map((label) => (
-            <a
-              key={label}
-              href={'#' + label.toLowerCase()}
-              aria-current={active === label.toLowerCase() ? 'location' : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {label}
-              {label === 'Contact' && <ArrowUpRight size={16} />}
-            </a>
-          ))}
+          {links.map((label) => {
+            const id = label.toLowerCase()
+            return (
+              <a
+                key={label}
+                href={'#' + id}
+                aria-current={active === id ? 'location' : undefined}
+                onClick={(e) => handleSectionLinkClick(e, id, () => setOpen(false))}
+              >
+                {label}
+                {label === 'Contact' && <ArrowUpRight size={16} />}
+              </a>
+            )
+          })}
         </nav>
       </div>
     </header>

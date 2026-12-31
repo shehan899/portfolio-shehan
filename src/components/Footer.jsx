@@ -18,7 +18,14 @@ function Footer({ onNavigate, onOpenCV }) {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div>
-            <a href="#hero" className="brand w-fit">
+            <a
+              href="#hero"
+              className="brand w-fit"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigate) onNavigate('hero');
+              }}
+            >
               <img className="signature" src="./favicon.svg?v=4" alt="" width="33" height="36" />
               Shehan Kavinda
             </a>

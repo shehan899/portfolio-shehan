@@ -35,7 +35,7 @@
   --ice: #a3ddff;
   --line: #a8c4e533;
   --muted: #b9c6d7;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: clamp(86px, 10.5vh, 110px);
 }
 :focus-visible {
@@ -516,24 +516,52 @@ figcaption {
 }
 .chart {
   position: relative;
-  height: clamp(310px, 29vw, 415px);
+  height: clamp(320px, 29vw, 420px);
   background: radial-gradient(ellipse, #15386050, transparent 70%);
 }
+.chart.chart-compact {
+  height: 460px;
+  background: radial-gradient(ellipse at 50% 48%, #15386055, transparent 72%);
+}
+.chart.chart-compact.chart-tall {
+  height: 580px;
+}
 .chart svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #b0dfff5c;
+  pointer-events: none;
+  overflow: visible;
 }
-.chart svg * {
-  vector-effect: non-scaling-stroke;
+.chart svg .edge-primary {
+  stroke: rgba(176, 223, 255, 0.42);
+  stroke-width: 1.25;
+}
+.chart svg .edge-secondary {
+  stroke: rgba(176, 223, 255, 0.22);
+  stroke-width: 1;
+}
+.chart svg .edge-active {
+  stroke: rgba(163, 221, 255, 0.82);
+  stroke-width: 1.6;
+  transition: stroke 0.25s, stroke-width 0.25s;
 }
 .chart button {
   position: absolute;
-  transform: translate(-50%, -8px);
-  width: 21%;
+  transform: translate(-50%, -10px);
+  width: 19%;
+  min-width: 44px;
+  min-height: 44px;
   text-shadow: 0 1px 6px black, 0 0 9px black;
   font-weight: 500;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.chart.chart-compact button {
+  width: 44%;
+  font-size: clamp(12.5px, 3.4vw, 14px);
 }
 .chart button:before {
   content: '';
@@ -541,7 +569,7 @@ figcaption {
   width: 8px;
   height: 8px;
   background: #fff;
-  margin: 4px auto 13px;
+  margin: 6px auto 11px;
   box-shadow: 0 0 8px 2px #75c5fa;
   border-radius: 50%;
   transition: 0.25s;
@@ -801,7 +829,8 @@ form .primary {
     top: 66%;
   }
   .chart button {
-    font-size: 14px;
+    width: 18%;
+    font-size: 13px;
   }
   .bio {
     grid-template-columns: 35% 1fr;
@@ -923,35 +952,9 @@ form .primary {
     margin-bottom: 26px;
     font-size: 14px;
   }
-  .chart {
-    height: auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    background: none;
-  }
-  .chart svg {
-    display: none;
-  }
-  .chart button {
-    position: static;
-    width: 100%;
-    transform: none;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 56px;
-    padding-left: 6px;
-  }
-  .chart button:before {
-    margin: 0;
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-  }
   .skill-info {
-    text-align: left;
+    text-align: center;
+    margin-top: 14px;
   }
   .job {
     gap: 12px;
@@ -1055,13 +1058,8 @@ form .primary {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#skills,
-#experience,
-#projects,
-#education,
-#contact {
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 720px;
+html.menu-open {
+  overflow: hidden;
 }
 html.menu-open .signal {
   visibility: hidden;
@@ -1137,7 +1135,7 @@ html.menu-open .signal {
     font-size: 15px;
   }
   #contact .contact-form {
-    padding-right: 80px;
+    padding-right: 0;
   }
   #contact .primary {
     padding: 0 12px;

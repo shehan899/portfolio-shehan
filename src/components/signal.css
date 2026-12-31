@@ -363,7 +363,7 @@ html.connect-open {
     padding-right: 110px;
   }
   #contact .contact-form {
-    padding-right: calc(111px - 6vw);
+    padding-right: 0;
   }
   .contact-form small {
     align-items: flex-start;

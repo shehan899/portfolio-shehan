@@ -10,6 +10,7 @@ import Projects from './components/Projects'
 import EducationAchievements from './components/EducationAchievements'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import { cancelActiveNavigation, navigateToSection } from './utils/navigation'
 
 const ProjectModal = lazy(() => import('./components/ProjectModal'))
 const CVModal = lazy(() => import('./components/CVModal'))
@@ -56,10 +57,18 @@ export default function App() {
       })
     }
 
+    const onPopState = () => {
+      const target = location.hash.slice(1) || 'hero'
+      navigateToSection(target, { updateHash: false })
+    }
+    window.addEventListener('popstate', onPopState)
+
     const timer = setTimeout(() => setIntro(false), 2400)
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
       cancel()
+      cancelActiveNavigation()
+      window.removeEventListener('popstate', onPopState)
       clearTimeout(timer)
     }
   }, [])
@@ -80,7 +89,7 @@ export default function App() {
   const closeCV = useCallback(() => setCV(false), [])
   const closeProject = useCallback(() => setProject(null), [])
   const handleNavigate = useCallback((id) => {
-    location.hash = id
+    navigateToSection(id)
   }, [])
 
   return (
