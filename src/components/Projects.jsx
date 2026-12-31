@@ -39,7 +39,8 @@ export default function Projects() {
           <div className="w-full h-full relative overflow-hidden bg-space-950 flex items-center justify-center group">
             <img 
               src="/agripulse.png" 
-              alt="AgriPulse Smart Agri App" 
+              alt="AgriPulse Smart Agriculture App by Shehan Kavinda" 
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           </div>
@@ -50,7 +51,8 @@ export default function Projects() {
           <div className="w-full h-full relative overflow-hidden bg-space-950 flex items-center justify-center group">
             <img 
               src="/uniflow.jpeg" 
-              alt="UniFlow Student Management System" 
+              alt="UniFlow Student Management System by Shehan Kavinda" 
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           </div>

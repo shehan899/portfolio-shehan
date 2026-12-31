@@ -1,0 +1,55 @@
+name: Publish portfolio to gh-pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'shehan899/portfolio-shehan'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+      - name: Preserve the verified domain and prepare a fast-forward update
+        run: |
+          test -s dist/index.html
+          test "$(cat published/CNAME)" = shehankavinda.com
+          for file in manifest.json robots.txt sitemap.xml; do
+            test -s "dist/$file"
+          done
+          rsync -a --delete --exclude='/.git' --exclude='/CNAME' dist/ published/
+          cd published
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish $GITHUB_SHA"
+          fi
+      # Branch-based Pages ignores pushes made with the default GITHUB_TOKEN.
+      - name: Push with a repository-only shehan899 token
+        working-directory: published
+        env:
+          GH_TOKEN: ${{ secrets.PORTFOLIO_PAGES_TOKEN }}
+        run: |
+          test "$(gh api user --jq .login)" = shehan899
+          test "$(git remote get-url origin)" = https://github.com/shehan899/portfolio-shehan
+          test "$(gh api repos/shehan899/portfolio-shehan/commits/main --jq .sha)" = "$GITHUB_SHA"
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin HEAD:gh-pages

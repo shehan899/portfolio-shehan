@@ -52,7 +52,10 @@ export default function About() {
                   <div className="relative w-32 h-32 mx-auto mb-4 rounded-full p-1 bg-gradient-to-tr from-purple-500 via-fuchsia-500 to-indigo-500 shadow-[0_0_25px_rgba(168,85,247,0.4)]">
                     <img 
                       src="/ChatGPT Image Sep 16, 2026, 01_22_37 AM.png" 
-                      alt="Shehan Kavinda" 
+                      alt="Shehan Kavinda - UI/UX Designer, Multimedia & Web Developer in Sri Lanka" 
+                      width="128"
+                      height="128"
+                      loading="eager"
                       className="w-full h-full object-cover rounded-full bg-[#120822]"
                     />
                   </div>
