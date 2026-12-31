@@ -4,14 +4,23 @@
   "description": "Portfolio of Shehan Kavinda, UI/UX Designer, Multimedia Creator, and Web Developer pursuing BICT at University of Colombo, Sri Lanka.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#04020a",
-  "theme_color": "#9333ea",
+  "background_color": "#01030A",
+  "theme_color": "#4DA8FF",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/favicon.svg?v=4",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/orbit/sk-192.png?v=4",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/orbit/sk-512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
