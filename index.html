@@ -1,14 +1,25 @@
 <!doctype html>
 <html lang="en" class="dark">
   <head>
+    <style>html,body{background:#03060d;color:#f5f7fa;margin:0}</style>
+    <script>
+      (function () {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (!nav || nav.type !== 'back_forward') {
+          if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+          window.scrollTo(0, 0);
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     
     <!-- Primary Search Engine Optimization (SEO) -->
-    <title>Shehan Kavinda | UI/UX Designer &amp; Web Developer | Official Portfolio</title>
-    <meta name="title" content="Shehan Kavinda | UI/UX Designer &amp; Web Developer | Official Portfolio" />
-    <meta name="description" content="Official portfolio of Shehan Kavinda, an undergraduate pursuing BICT at the Faculty of Technology, University of Colombo, Sri Lanka. Specializing in UI/UX design, multimedia creation, and clean-code web development." />
-    <meta name="keywords" content="Shehan Kavinda, Shehan, Kavinda, Shehan Kavinda Sri Lanka, Shehan Kavinda Portfolio, Shehan Kavinda Colombo, Shehan Kavinda UI/UX Designer, Shehan Kavinda Web Developer, Shehan Kavinda University of Colombo, BICT University of Colombo, Faculty of Technology Colombo, AgriPulse, UniFlow, ODOS POS, ODOS Study, Sri Lanka UI UX designer, Homagama Sri Lanka developer" />
+    <title>Shehan Kavinda | UI/UX Designer &amp; Software Engineer Intern | Official Portfolio</title>
+    <meta name="title" content="Shehan Kavinda | UI/UX Designer &amp; Software Engineer Intern | Official Portfolio" />
+    <meta name="description" content="Official portfolio of Shehan Kavinda — Software Engineer Intern at Gargantua Software Solutions (FinTech), UI/UX Designer, and BICT undergraduate at the Faculty of Technology, University of Colombo, Sri Lanka." />
+    <meta name="keywords" content="Shehan Kavinda, Shehan, Kavinda, Shehan Kavinda Sri Lanka, Shehan Kavinda Portfolio, Shehan Kavinda Colombo, Shehan Kavinda UI/UX Designer, Shehan Kavinda Software Engineer Intern, Gargantua Software Solutions, FinTech Software Engineer Intern, Shehan Kavinda Web Developer, Shehan Kavinda University of Colombo, BICT University of Colombo, Faculty of Technology Colombo, AgriPulse, UniFlow, ODOS POS, ODOS Study" />
     <meta name="author" content="Shehan Kavinda" />
     <link rel="canonical" href="https://shehankavinda.com/" />
 
@@ -31,29 +42,33 @@
     <meta property="profile:last_name" content="Kavinda" />
     <meta property="profile:username" content="shehan223" />
     <meta property="og:url" content="https://shehankavinda.com/" />
-    <meta property="og:title" content="Shehan Kavinda | UI/UX Designer &amp; Web Developer" />
-    <meta property="og:description" content="Explore the portfolio of Shehan Kavinda - UI/UX Designer, Multimedia Creator, and Web Developer pursuing BICT at Faculty of Technology, University of Colombo." />
-    <meta property="og:image" content="/favicon.svg" />
+    <meta property="og:title" content="Shehan Kavinda | UI/UX Designer &amp; Software Engineer Intern" />
+    <meta property="og:description" content="Explore the portfolio of Shehan Kavinda — Software Engineer Intern at Gargantua Software Solutions (FinTech), UI/UX Designer, Multimedia Creator, and BICT undergraduate at the University of Colombo." />
+    <meta property="og:image" content="/favicon.svg?v=4" />
     <meta property="og:image:alt" content="Shehan Kavinda - UI/UX Designer and Web Developer" />
     <meta property="og:site_name" content="Shehan Kavinda Portfolio" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X Card Metadata -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Shehan Kavinda | UI/UX Designer &amp; Web Developer" />
-    <meta name="twitter:description" content="Explore the portfolio of Shehan Kavinda - UI/UX Designer, Multimedia Creator, and Web Developer pursuing BICT at Faculty of Technology, University of Colombo." />
-    <meta name="twitter:image" content="/favicon.svg" />
+    <meta name="twitter:title" content="Shehan Kavinda | UI/UX Designer &amp; Software Engineer Intern" />
+    <meta name="twitter:description" content="Explore the portfolio of Shehan Kavinda — Software Engineer Intern at Gargantua Software Solutions (FinTech), UI/UX Designer, Multimedia Creator, and BICT undergraduate at the University of Colombo." />
+    <meta name="twitter:image" content="/favicon.svg?v=4" />
     <meta name="twitter:image:alt" content="Shehan Kavinda - Official Portfolio" />
 
     <!-- Theme Color & Mobile Manifest -->
-    <meta name="theme-color" content="#04020a" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#03060D" />
+    <link rel="manifest" href="/manifest.json?v=4" />
+    <link rel="apple-touch-icon" href="/orbit/sk-180.png?v=4" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/orbit/sk-16.png?v=4" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/orbit/sk-32.png?v=4" />
+    <link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg?v=4" />
 
-    <!-- Typography (Google Fonts Preconnect) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="./orbit/hubble.webp" imagesrcset="./orbit/hubble-900.webp 900w, ./orbit/hubble.webp 1560w" imagesizes="(max-width:700px) 74vw, (max-width:1100px) 44vw, min(48vw,79svh,820px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="./orbit/horizon.webp" media="(min-width:701px), (min-resolution:1.51dppx)" />
+    <link rel="preload" as="image" href="./orbit/horizon-1440.webp" media="(max-width:700px) and (max-resolution:1.5dppx)" />
+    <link rel="preload" href="./orbit/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./orbit/instrument.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- JSON-LD Structured Data Schema for Google Knowledge Graph & Top Rank Indexing -->
     <script type="application/ld+json">
@@ -68,19 +83,25 @@
           "familyName": "Kavinda",
           "additionalName": "Shehan Kavinda Sri Lanka",
           "jobTitle": [
+            "Software Engineer Intern",
             "UI/UX Designer",
             "Multimedia Developer",
             "Web Developer",
             "Frontend Developer"
           ],
-          "description": "Undergraduate student pursuing Bachelor of Information and Communication Technology (BICT) at the Faculty of Technology, University of Colombo. Passionate about UI/UX design, multimedia design, and full-stack system development.",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "Gargantua Software Solutions",
+            "industry": "Financial Technology (FinTech)"
+          },
+          "description": "Currently working as a Software Engineer Intern at Gargantua Software Solutions in the FinTech industry while pursuing Bachelor of Information and Communication Technology (BICT) at the Faculty of Technology, University of Colombo. Passionate about UI/UX design, software engineering, and modern web development.",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Homagama",
             "addressRegion": "Western Province",
             "addressCountry": "Sri Lanka"
           },
-          "email": "mailto:skavinda742@gamil.com",
+          "email": "mailto:skavinda742@gmail.com",
           "telephone": "+94785615213",
           "url": "https://shehankavinda.com/",
           "alumniOf": {
@@ -191,11 +212,11 @@
     }
     </script>
   </head>
-  <body class="dark selection:bg-purple-500/30 selection:text-purple-200">
+  <body class="bg-[#03060D] text-[#F5F7FA] antialiased selection:bg-[#8DD8F8]/30 selection:text-[#F5F7FA]">
     <!-- Semantic accessibility and crawler helper for Shehan Kavinda -->
-    <div class="sr-only" aria-hidden="false">
-      <h1>Shehan Kavinda - UI/UX Designer, Multimedia Creator &amp; Web Developer</h1>
-      <p>Official portfolio and resume of Shehan Kavinda, based in Homagama, Sri Lanka. Undergraduate studying Bachelor of Information and Communication Technology (BICT) at the Faculty of Technology, University of Colombo (starting 2024). Explore project case studies including AgriPulse, UniFlow, ODOS POS System, and ODOS Study.</p>
+    <noscript>
+      <h1>Shehan Kavinda - UI/UX Designer, Software Engineer Intern &amp; Web Developer</h1>
+      <p>Official portfolio and resume of Shehan Kavinda, based in Homagama, Sri Lanka. Currently working as a Software Engineer Intern at Gargantua Software Solutions in the FinTech industry while pursuing Bachelor of Information and Communication Technology (BICT) at the Faculty of Technology, University of Colombo (starting 2024). Explore project case studies including AgriPulse, UniFlow, ODOS POS System, and ODOS Study.</p>
       <nav aria-label="Quick site navigation">
         <a href="#about">About Shehan Kavinda</a>
         <a href="#skills">Technical &amp; Design Skills</a>
@@ -204,7 +225,7 @@
         <a href="#education">Education &amp; Credentials</a>
         <a href="#contact">Contact Shehan Kavinda</a>
       </nav>
-    </div>
+    </noscript>
 
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

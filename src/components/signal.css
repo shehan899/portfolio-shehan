@@ -1,0 +1,371 @@
+.signal {
+  --sat: env(safe-area-inset-top);
+  --sar: env(safe-area-inset-right);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  border-radius: 16px;
+  transition: scale 0.2s;
+  color: #f6faff;
+  contain: layout style;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.signal.dragging {
+  cursor: grabbing;
+  scale: 1.04;
+  transition: none;
+  will-change: translate;
+}
+.signal.resetting {
+  transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1), scale 0.2s;
+}
+.signal-device {
+  position: relative;
+  width: 78px;
+  display: block;
+  animation: float-signal 5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 4px 9px #01050c99);
+}
+.signal-device img {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.signal-device::after {
+  content: '';
+  position: absolute;
+  inset: 29%;
+  border-radius: 50%;
+  background: radial-gradient(#d3faffaa, #52ceff55, transparent 70%);
+  mix-blend-mode: screen;
+  animation: signal-light 3.8s ease-in-out infinite alternate;
+}
+.signal-chat {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 29px;
+  height: 29px;
+  stroke: #091729;
+  fill: #b4e9ff;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 1px 2px #020611);
+}
+.signal-label {
+  font-size: 13px;
+  font-weight: 580;
+  white-space: nowrap;
+  background: #07101fef;
+  border: 1px solid #abc9ec47;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 4px 14px #0004;
+}
+.signal:hover,
+.signal:focus-visible {
+  scale: 1.055;
+}
+.signal:active:not(.dragging) {
+  scale: 0.96;
+}
+.signal:hover .signal-label {
+  border-color: var(--ice);
+}
+.signal:hover .signal-device::after {
+  background: radial-gradient(white, #83eaff88, transparent 70%);
+}
+@keyframes float-signal {
+  to {
+    translate: 0 -4px;
+  }
+}
+@keyframes signal-light {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+html.connect-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+#connect {
+  --gap: 22px;
+  position: fixed;
+  inset: auto max(var(--gap), env(safe-area-inset-right))
+    calc(var(--gap) + var(--bottom-offset, 0px) + env(safe-area-inset-bottom)) auto;
+  width: min(394px, calc(100vw - 2 * var(--gap)));
+  max-width: none;
+  max-height: calc(
+    var(--visible-height, 100dvh) - var(--gap) * 2 - env(safe-area-inset-bottom) -
+      env(safe-area-inset-top)
+  );
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f5f9ff;
+  background: linear-gradient(135deg, #132338, #0b1423 47%, #09121e);
+  padding: 0 24px 22px;
+  border: 1px solid #b6dfff50;
+  border-radius: 22px;
+  box-shadow: 0 22px 80px #000a, inset 0 1px 0 #e6f4ff18;
+}
+#connect.anchored-custom {
+  inset: var(--dlg-top, auto) auto auto var(--dlg-left, auto);
+}
+#connect[open] {
+  animation: connect-in 0.21s ease-out both;
+}
+#connect::backdrop {
+  background: #01071385;
+  animation: connect-dim 0.21s ease-out both;
+}
+#connect.closing {
+  animation: connect-out 0.19s ease-in both;
+}
+#connect.closing::backdrop {
+  animation: connect-dim 0.19s ease-in reverse both;
+}
+@keyframes connect-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+}
+@keyframes connect-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes connect-dim {
+  from {
+    opacity: 0;
+  }
+}
+.connect-titlebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(105deg, #132338, #0e192a);
+  padding: 16px 14px 3px 24px;
+  margin: 0 -24px;
+}
+.connect-titlebar h2 {
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.connect-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.connect-titlebar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ccdeef;
+}
+.connect-titlebar button:hover {
+  background: #ffffff12;
+  color: #f5f9ff;
+}
+#connect-details {
+  font-size: 14px;
+  line-height: 1.42;
+  color: #c5d5e8;
+  margin: 3px 0 19px;
+}
+#connect label {
+  font-size: 14px;
+  margin: 0 0 13px;
+  color: #ecf4ff;
+}
+#connect input,
+#connect textarea {
+  padding: 9px 12px;
+  line-height: 1.42;
+  margin-top: 5px;
+  border-radius: 9px;
+  background: #040c17bd;
+  border-color: #a1c5ef38;
+  scroll-margin-top: 76px;
+}
+.contact-form textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+.contact-form .trap {
+  display: none;
+}
+.recaptcha-wrap {
+  margin: 12px 0 14px;
+  max-width: 100%;
+  overflow-x: clip;
+  min-height: 78px;
+}
+.recaptcha-slot {
+  transform-origin: left top;
+}
+.recaptcha-note {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #ffd2b9;
+}
+@media (max-width: 350px) {
+  .recaptcha-slot {
+    transform: scale(0.92);
+  }
+}
+.contact-form small {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #afc1d3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.contact-form small svg {
+  flex: none;
+}
+.contact-form fieldset {
+  min-width: 0;
+}
+.contact-form button.primary {
+  margin-top: 3px;
+}
+#connect .primary {
+  width: 100%;
+  height: 45px;
+}
+.contact-form button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+.form-status:not(:empty) {
+  margin-top: 13px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #a7f3d8;
+}
+.form-status span {
+  color: #ffd2b9;
+}
+.form-status a,
+#contact .form-status a {
+  display: inline;
+  margin: 0;
+  text-decoration: underline;
+  color: var(--ice);
+}
+.site.connect-open .signal {
+  visibility: hidden;
+}
+.site .skip {
+  right: 144px;
+}
+@media (max-width: 1100px) {
+  .signal {
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .signal-device {
+    width: 64px;
+  }
+  .signal-label {
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+}
+@media (max-width: 700px) {
+  .signal-device {
+    width: 56px;
+  }
+  .signal-chat {
+    width: 23px;
+    height: 23px;
+  }
+  .signal-label {
+    font-size: 11.5px;
+  }
+  .site .skip {
+    right: auto;
+    left: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  #connect {
+    --gap: 10px;
+    border-radius: 20px;
+    padding-bottom: 16px;
+  }
+  .site footer {
+    padding-bottom: 88px;
+  }
+  .site main :is(button, a, input, textarea, summary) {
+    scroll-margin-bottom: 110px;
+  }
+}
+@media (max-height: 510px) {
+  .signal-device {
+    width: 46px;
+  }
+  #connect .connect-titlebar {
+    padding-top: 4px;
+  }
+  #connect .connect-titlebar h2 {
+    font-size: 23px;
+  }
+}
+
+@media (min-width: 701px) {
+  .site footer {
+    padding-right: 132px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-device::after,
+  #connect::backdrop {
+    animation: none;
+  }
+}
+
+.contact-form .primary:hover {
+  transform: none;
+}
+#contact .contact-form {
+  padding-right: max(0px, calc(137px - (100vw - min(84vw, 1320px)) / 2));
+}
+@media (max-width: 1100px) {
+  #contact .contact-form {
+    padding-right: calc(116px - 5.5vw);
+  }
+}
+@media (max-width: 700px) {
+  .site footer > div {
+    padding-right: 110px;
+  }
+  #contact .contact-form {
+    padding-right: calc(111px - 6vw);
+  }
+  .contact-form small {
+    align-items: flex-start;
+  }
+}

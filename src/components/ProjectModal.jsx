@@ -1,31 +1,18 @@
 import React, { useEffect } from 'react';
-import { 
-  X, 
-  ExternalLink, 
-  CheckCircle2, 
-  Sparkles, 
-  BarChart3, 
-  Layers,
-  ArrowRight
-} from 'lucide-react';
+import { X, Check, ArrowUpRight, BarChart3 } from 'lucide-react';
 import { FigmaIcon } from './Icons';
 
 export default function ProjectModal({ project, onClose }) {
-  // Close modal on Escape key press
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    
-    // Prevent background scrolling while modal is open
+    window.addEventListener('keydown', onKeyDown);
     document.body.style.overflow = 'hidden';
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = '';
     };
   }, [onClose]);
 
@@ -35,119 +22,113 @@ export default function ProjectModal({ project, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 overflow-y-auto backdrop-blur-md bg-space-950/80 animate-in fade-in duration-200"
+      aria-labelledby="case-study-title"
       onClick={onClose}
+      className="no-print fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 bg-[#01030A]/80 backdrop-blur-md overflow-y-auto"
     >
       <div
-        className="relative w-full max-w-3xl glass-card bg-space-950/95 border border-purple-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()} // Prevent clicking modal content from closing
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-3xl orbital-panel rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
       >
-        {/* Glowing top line */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-500 via-fuchsia-500 to-indigo-500" />
-
-        {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          aria-label="Close modal"
-          className="absolute top-5 right-5 p-2 rounded-xl bg-purple-950/50 border border-purple-500/30 text-slate-300 hover:text-white hover:border-purple-400 hover:bg-purple-900/50 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-400"
+          aria-label="Close case study"
+          className="absolute top-5 right-5 p-2 rounded-full border border-white/15 text-[#F4F8FC]/80 hover:text-[#F4F8FC] hover:border-[#8FD8FF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8FD8FF]"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Category & Badge */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-3 py-0.5 text-xs font-bold uppercase tracking-wider rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300">
-            {project.category}
-          </span>
-          <span className="text-xs text-slate-400">• Deep Dive Case Study</span>
+        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8FD8FF] mb-2">
+          {project.category} · Deep Dive Case Study
         </div>
 
-        {/* Title & Subtitle */}
-        <h3 id="modal-title" className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+        <h3
+          id="case-study-title"
+          className="text-2xl sm:text-3xl font-bold text-[#F4F8FC] pr-10 mb-1.5"
+        >
           {project.title}
         </h3>
-        <p className="text-purple-300 text-sm font-medium mb-6">
-          {project.subtitle}
-        </p>
+        <p className="text-sm text-[#8FD8FF]/85 mb-6">{project.subtitle}</p>
 
-        {/* Highlight Metric Banner */}
-        <div className="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/25 flex items-center gap-3 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
-            <BarChart3 className="w-5 h-5" />
-          </div>
+        {/* Key Business Impact */}
+        <div className="rounded-2xl bg-[#4DA8FF]/10 border border-[#8FD8FF]/25 p-4 flex items-start gap-3 mb-6">
+          <BarChart3 className="w-5 h-5 text-[#FFB547] shrink-0 mt-0.5" />
           <div>
-            <div className="text-[11px] uppercase tracking-wider font-bold text-purple-300">Key Business Impact</div>
-            <div className="text-sm font-semibold text-white">{project.metrics}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8FD8FF]">
+              Key Business Impact
+            </div>
+            <div className="text-sm font-medium text-[#F4F8FC] mt-0.5">{project.metrics}</div>
           </div>
         </div>
 
-        {/* Problem vs Solution Split */}
+        {/* Problem vs Solution */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div className="p-4 rounded-2xl bg-rose-950/20 border border-rose-500/20">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2">
+          <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FFB547] mb-2">
               The User Challenge / Problem
             </h4>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {project.problem}
-            </p>
+            <p className="text-sm text-[#F4F8FC]/80 leading-relaxed">{project.problem}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/20">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">
+          <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8FD8FF] mb-2">
               The UX Solution & Strategy
             </h4>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {project.solution}
-            </p>
+            <p className="text-sm text-[#F4F8FC]/80 leading-relaxed">{project.solution}</p>
           </div>
         </div>
 
-        {/* Key Product Features */}
+        {/* Core Architecture & Capabilities */}
         <div className="mb-6">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-purple-300 mb-3">
+          <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8FD8FF] mb-3">
             Core Architecture & Capabilities
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {project.features.map((feat, idx) => (
-              <div key={idx} className="flex items-center gap-2 p-2.5 rounded-xl bg-purple-950/30 border border-purple-500/15 text-xs text-slate-300">
-                <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
+              <li
+                key={idx}
+                className="flex items-start gap-2 rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 text-xs sm:text-sm text-[#F4F8FC]/80"
+              >
+                <Check className="w-4 h-4 text-[#8FD8FF] shrink-0 mt-0.5" />
                 <span>{feat}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        {/* Tech Tags */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        {/* Tags */}
+        <div className="flex flex-wrap gap-2 mb-7">
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="px-3 py-1 rounded-lg text-xs font-medium bg-purple-900/30 border border-purple-500/20 text-purple-200"
+              className="px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-[#F4F8FC]/85"
             >
               {tag}
             </span>
           ))}
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-purple-500/20">
+        {/* Actions */}
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-white/10">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-purple-950/50 transition-colors"
+            className="orbital-btn-secondary py-2.5 px-5 text-xs"
           >
             Close Overview
           </button>
-          
-          <a
-            href={project.figmaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glow-btn-primary px-5 py-2.5 text-xs font-semibold flex items-center gap-2"
-          >
-            <FigmaIcon className="w-4 h-4" />
-            <span>Open in Figma</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </a>
+
+          {project.figmaUrl && project.figmaUrl !== '#' && (
+            <a
+              href={project.figmaUrl}
+              target="_blank" rel="noopener noreferrer"
+              className="orbital-btn-primary py-2.5 px-5 text-xs"
+            >
+              <FigmaIcon className="w-3.5 h-3.5" />
+              <span>Open in Figma</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
       </div>
     </div>

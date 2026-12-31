@@ -2,11 +2,20 @@ export const personalInfo = {
   name: "SHEHAN KAVINDA",
   shortName: "SHEHAN",
   role: "UI/UX Designer, Multimedia & Web Developer",
-  secondaryRole: "Undergraduate & Multidisciplinary Creator",
+  secondaryRole: "Software Engineer Intern (FinTech) & BICT Undergraduate",
   tagline: "Crafting Immersive Digital Experiences & Clean Code",
-  subTagline: "Undergraduate student pursuing BICT at the Faculty of Technology, University of Colombo (starting 2024). Blending UI/UX principles, multimedia design, and modern web development to build scalable applications.",
+  subTagline: "Currently working as a Software Engineer Intern at Gargantua Software Solutions in the FinTech industry while pursuing BICT at the Faculty of Technology, University of Colombo (starting 2024). Blending UI/UX principles, multimedia design, and modern web development to build scalable applications.",
+  currentEmployment: {
+    company: "Gargantua Software Solutions",
+    position: "Software Engineer Intern",
+    type: "Internship",
+    status: "Currently Working",
+    industry: "Financial Technology (FinTech)",
+    description:
+      "Currently working as a Software Engineer Intern at Gargantua Software Solutions, gaining practical experience in software engineering, modern web development, UI/UX design, and collaborative software development within the FinTech industry."
+  },
   location: "Homagama, Sri Lanka",
-  email: "skavinda742@gamil.com",
+  email: "skavinda742@gmail.com",
   phone: "+94 785615213",
   availability: "Available for Projects & Tech Collaborations",
   coreProjects: "5+",
@@ -20,8 +29,8 @@ export const personalInfo = {
 
 export const aboutData = {
   title: "Creative, Code-Driven & Detail-Oriented",
-  bio: "I am Shehan Kavinda, an undergraduate student pursuing my BICT degree at the Faculty of Technology, University of Colombo (starting 2024). Based in Homagama, Sri Lanka, I blend creative visual design with robust system development. Alongside building practical apps and POS systems, I actively serve as a Senior Editor in student societies, driving creative content and leadership.",
-  bioSecondary: "With a strong balance between aesthetic intuition and technical problem-solving, I architect digital solutions ranging from responsive web apps to student management systems and supermarket point-of-sale software. I thrive when converting raw logic into intuitive, visually delightful user experiences.",
+  bio: "I am Shehan Kavinda, an undergraduate student pursuing my BICT degree at the Faculty of Technology, University of Colombo (starting 2024), and currently working as a Software Engineer Intern at Gargantua Software Solutions within the Financial Technology (FinTech) industry. Based in Homagama, Sri Lanka, I blend creative UI/UX design with practical software engineering and modern web development.",
+  bioSecondary: "With a strong balance between aesthetic intuition and technical problem-solving, I gain hands-on experience in collaborative software development while also architecting digital solutions ranging from responsive web apps to student management systems and supermarket point-of-sale software. Alongside my engineering and design work, I actively serve as a Senior Editor in university societies.",
   focusAreas: [
     "UI/UX",
     "Multimedia",
@@ -98,6 +107,15 @@ export const skillsData = {
 };
 
 export const experienceData = [
+  {
+    role: "Software Engineer Intern",
+    company: "Gargantua Software Solutions",
+    type: "Internship",
+    status: "Currently Working",
+    current: true,
+    industry: "Financial Technology (FinTech)",
+    description: "Currently working as a Software Engineer Intern at Gargantua Software Solutions, gaining practical experience in software engineering, modern web development, UI/UX design, and collaborative software development within the FinTech industry."
+  },
   {
     role: "Senior Editor",
     company: "University Buddhist Society",

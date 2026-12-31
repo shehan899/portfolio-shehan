@@ -1,0 +1,48 @@
+ORBITAL — Beyond the Horizon
+Portfolio by Shehan Kavinda
+
+Hubble Space Telescope — NASA Visualization Technology Applications and Development (VTAD)
+https://science.nasa.gov/resource/hubble-space-telescope-3d-model/
+https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/h/Hubble.glb
+NASA media guidelines apply. No endorsement is implied.
+The 21,129-triangle mesh, UVs, normal and occlusion textures were retained.
+Duplicate image data was removed and embedded textures compressed with WebP.
+Archived model only. The active site uses the STS-125 photograph throughout.
+
+Secondary Earth observation satellite — original generated artwork created for this portfolio with OpenAI image generation. Transparent WebP with baked sunlight and reflections. This is an illustrative spacecraft, not a documentary photograph of Jason-2.
+
+Archived Jason-2 model — NASA 3D Resources. Draco-compressed.
+https://github.com/nasa/NASA-3D-Resources
+NASA 3D Resources provides its models free of copyright restrictions.
+
+SK monogram — traced from the owner-supplied Silver Signature reference.
+One transparent vector master with PNG exports at 16, 32, 180, 192 and 512 px.
+
+Primary photograph of Hubble Space Telescope — NASA, STS-125 crew, 19 May 2009.
+https://science.nasa.gov/image-detail/atlantis-depart-2/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+NASA-produced imagery is generally uncopyrighted in the United States.
+Resized to 1560 pixels, encoded as WebP and composited over the sky.
+No NASA affiliation or endorsement is implied.
+
+Earth day, clouds and night maps, Milky Way and Moon — Solar System Scope.
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Source files in textures/ are documented in textures/SOURCES.md.
+Day and night converted from 8K to 4096 px WebP, clouds to 6144 px.
+Mobile and low-memory paths use 2K JPEGs. The sky was exposure adjusted.
+Horizon is a 2400 px still from the spherical Earth renderer.
+Luna is a shaded orthographic projection of the 2K lunar map.
+
+Instrument Sans — The Instrument Sans Project Authors.
+https://github.com/google/fonts/tree/main/ofl/instrumentsans
+Unmodified variable TTF. SIL Open Font License 1.1, see OFL.txt.
+
+Portrait and project previews supplied by the portfolio owner.
+No additional rights granted.
+
+Cosmic Signal — original generated artwork for this portfolio, OpenAI image generation, optimized as transparent WebP.
+Space Grotesk — SIL Open Font License 1.1, see space-OFL.txt. https://github.com/google/fonts/tree/main/ofl/spacegrotesk
+
+V6 responsive assets resize the credited images. Instrument Sans and Space Grotesk served as losslessly compressed WOFF2 under their included OFL licenses.

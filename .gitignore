@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+/portfolio-redesign-reference/
+
+.env
+.env.*
+!.env.example
