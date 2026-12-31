@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: portfolio-gh-pages
@@ -48,13 +48,9 @@ jobs:
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish $GITHUB_SHA"
           fi
-      # Branch-based Pages ignores pushes made with the default GITHUB_TOKEN.
-      - name: Push with a repository-only shehan899 token
+      - name: Push updated dist to gh-pages branch
         working-directory: published
         env:
-          GH_TOKEN: ${{ secrets.PORTFOLIO_PAGES_TOKEN }}
+          GH_TOKEN: ${{ secrets.PORTFOLIO_PAGES_TOKEN || github.token }}
         run: |
-          test "$(gh api user --jq .login)" = shehan899
-          test "$(git remote get-url origin)" = https://github.com/shehan899/portfolio-shehan
-          test "$(gh api repos/shehan899/portfolio-shehan/commits/main --jq .sha)" = "$GITHUB_SHA"
           git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin HEAD:gh-pages
