@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react'
 import { trackHubble } from '../scene/trackHubble'
-import { ArrowUpRight, Download, ArrowDown } from 'lucide-react'
+import { ArrowUpRight, Download, ArrowDown, Zap } from 'lucide-react'
 import { usePortfolio } from '../data/portfolioContext.js'
 import { handleSectionLinkClick } from '../utils/navigation'
 
@@ -72,6 +72,7 @@ function Hero({ onOpenCV }) {
             Get in touch <ArrowUpRight size={16} />
           </a>
         </div>
+        <a className="quick-hero-link" href={'./quick/'+(new URLSearchParams(location.search).get('adminPreview')==='1'?'?adminPreview=1':'')}><Zap size={15} aria-hidden="true"/> Quick Portfolio · No animations <ArrowUpRight size={14} aria-hidden="true"/></a>
         <dl>
           {educationAndCertifications.stats.slice(0, 3).map((s) => (
             <div key={s.label}>

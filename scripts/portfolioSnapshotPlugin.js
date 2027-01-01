@@ -30,6 +30,14 @@ export function portfolioSnapshotPlugin({build,url='',key=''}){
   async transformIndexHtml(html,ctx){
     if(ctx.filename?.replace(/\\/g,'/').endsWith('/admin/index.html'))return html
     const data=await snapshot(), seo=data.seo, info=data.personalInfo
+    const quick=ctx.filename?.replace(/\\/g,'/').endsWith('/quick/index.html')
+    if(quick){
+      let out=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+escapeHtml(info.brandName+' | Quick Portfolio')+'</title>')
+      out=setMeta(out,'description', seo.description)
+      out=setMeta(out,'og:title',info.brandName+' | Quick Portfolio','property')
+      out=setMeta(out,'og:description',seo.description,'property')
+      return setMeta(out,'og:image',new URL(seo.image||'orbit/social-preview.jpg',DOMAIN).href,'property')
+    }
     const img=new URL(seo.image||'orbit/social-preview.jpg',DOMAIN).href
     let out=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+escapeHtml(seo.title)+'</title>')
     for(const [name,value] of [['title',seo.title],['description',seo.description],['twitter:title',seo.title],['twitter:description',seo.description],['twitter:image',img],['twitter:image:alt',info.brandName+' portfolio']])out=setMeta(out,name,value)

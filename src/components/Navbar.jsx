@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X, Zap } from 'lucide-react'
 import {usePortfolio} from '../data/portfolioContext.js'
 import {
   getLockedNavigationTarget,
@@ -132,6 +132,7 @@ function Navbar() {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="links" className={open ? 'open' : ''} aria-label="Primary">
+          <a className="quick-portfolio-link" href={'./quick/'+(new URLSearchParams(location.search).get('adminPreview')==='1'?'?adminPreview=1':'')}><Zap size={15} aria-hidden="true"/> Quick Portfolio</a>
           {links.map((label) => {
             const id = label.toLowerCase()
             return (
