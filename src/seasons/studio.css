@@ -29,3 +29,7 @@
 @media(max-width:850px){.fx-columns{grid-template-columns:minmax(0,1fr)}.fx-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:530px){.fx-top{position:static;flex-wrap:wrap}.fx-top-actions{width:100%}.fx-top-actions .ad-secondary{font-size:11px;padding:8px}.fx-intro{grid-template-columns:minmax(0,1fr)}.fx-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-preset{padding:13px}.fx-library{grid-template-columns:minmax(0,1fr)}.fx-workspace{padding-top:14px}.fx-section-title{flex-wrap:wrap}.fx-effect-card{min-height:65px}.fx-preview-text{padding:17px}}
 .fx-repeat{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.8fr);gap:8px;min-width:0}.fx-repeat input,.fx-repeat select{min-width:0}.ad-field input[type=color]{min-height:44px;padding:7px;cursor:pointer}
+.fx-effect-options{border:1px solid #344a5c;border-radius:12px;background:#0e1823;margin:10px 0;min-width:0}
+.fx-effect-options summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px;cursor:pointer;flex-wrap:wrap}
+.fx-effect-options summary strong{font-size:14px;color:#ddf1fe}.fx-effect-options summary span{font-size:12px;color:#a3c9da}
+.fx-effect-body{border-top:1px solid #293e4e;padding:15px;min-width:0}.fx-effect-body>p{font-size:13px;margin:0 0 14px}.fx-effect-body>.ad-small{margin-top:14px}

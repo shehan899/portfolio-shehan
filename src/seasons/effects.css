@@ -84,3 +84,16 @@
 .site.season-active .hero-copy{z-index:13}
 
 .fx-character-glow{filter:blur(5px);stroke-opacity:.58}.fx-character-line{stroke-opacity:.95;filter:drop-shadow(0 0 6px var(--trail-colour))}
+.fx-effect-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fx-effect-layer .fx-particles>i{width:calc(var(--size)*var(--fx-effect-scale));height:calc(var(--size)*var(--fx-effect-scale))}
+.fx-effect-layer .fx-petals>i{width:calc(var(--size)*2*var(--fx-effect-scale));height:calc(var(--size)*1.3*var(--fx-effect-scale))}
+.fx-effect-layer .fx-lanterns>i{width:calc(31px*var(--fx-effect-scale));height:calc(37px*var(--fx-effect-scale))}
+.fx-effect-layer .fx-bokeh>i{width:calc(var(--size)*6*var(--fx-effect-scale));height:calc(var(--size)*6*var(--fx-effect-scale))}
+.fx-effect-layer .fx-meteor>i{width:calc(96px*var(--fx-effect-scale));height:calc(2px*var(--fx-effect-scale))}
+.fx-effect-layer .fx-moonlight{width:calc(clamp(38px,6vw,85px)*var(--fx-effect-scale))}
+.fx-effect-layer .fx-snow>i{background:color-mix(in srgb,var(--fx-accent) 28%,#f5fcff)}
+.fx-effect-layer .fx-meteor>i{background:linear-gradient(90deg,transparent,var(--fx-accent),#fff)}
+.fx-effect-layer .fx-moonlight>span{box-shadow:-8px 4px 0 -1px var(--fx-accent)}
+.fx-effect-layer .fx-oil-lamps>i{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--fx-accent) 28%,transparent),transparent 70%);animation-duration:calc(5s*var(--fx-speed));scale:var(--fx-effect-scale)}
+.fx-effect-layer .fx-oil-lamps>i>span{background:linear-gradient(0deg,#fe7f29,var(--fx-accent) 45%,#fff8db 80%,transparent);animation-duration:calc(2.8s*var(--fx-speed))}
+.fx-effect-layer .fx-heritage-lights>i{animation-duration:calc(12s*var(--fx-speed));scale:var(--fx-effect-scale);background:radial-gradient(ellipse,color-mix(in srgb,var(--fx-accent) 21%,transparent),transparent 66%)}

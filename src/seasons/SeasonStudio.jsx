@@ -5,6 +5,7 @@ import {fetchPublished,previewKey} from '../services/portfolioContent.js'
 import {createPreviewEnvelope} from '../data/previewSession.js'
 import {defaultContent,validateContent} from '../data/contentModel.js'
 import {EFFECTS,PRESETS,FLIGHT_ROUTES,MAX_SEASONS,makeSeason,normalizeSeasons,scheduledSeason,seasonStatus,seasonTime,sriLankaInput,isSeasonPaused} from '../data/seasonalModel.js'
+import {resolveEffect,effectDefaults,CHARACTER_IDS} from '../data/effectModel.js'
 import {EffectCanvas,SeasonGreeting} from './SeasonEffects.jsx'
 import {loadSeasonData,applySeasonData} from './seasonService.js'
 const demoAllowed=import.meta.env.DEV&&['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)
@@ -25,6 +26,31 @@ function RepeatInput({label,value,onChange,min=20}){
  const divisor=unit==='minutes'?60:1
  return <label className="ad-field"><span>{label}</span><div className="fx-repeat"><input aria-label={label+' interval'} type="number" min={min/divisor} max={3600/divisor} step={unit==='minutes'?'any':'1'} value={Number((value/divisor).toFixed(3))} onChange={e=>onChange(Math.round(Number(e.target.value)*divisor))}/><select aria-label={label+' unit'} value={unit} onChange={e=>setUnit(e.target.value)}><option value="seconds">Seconds</option><option value="minutes">Minutes</option></select></div><small>Repeat every {Math.floor(value/60)}m {value%60}s</small></label>
 }
+function EffectOptions({effect,season,onChange}){
+ const id=effect.id,cfg=resolveEffect(season,id),character=CHARACTER_IDS.includes(id),fw=id==='fireworks'
+ const update=(key,value)=>{
+  const next={...cfg,[key]:value}
+  // Keep timing valid when the repeat window is shortened.
+  if(key==='repeat'&&next.mode==='timed')next.duration=Math.min(next.duration,Math.max(character?3:fw?4:1,value-(character?2:0)))
+  onChange({...season,effectSettings:{...season.effectSettings,[id]:next}})
+ }
+ const n=(label,key,min,max,step=1)=><label className="ad-field"><span>{label}</span><input type="number" min={min} max={max} step={step} value={cfg[key]} onChange={e=>update(key,Number(e.target.value))}/></label>
+ const sel=(label,key,options)=><label className="ad-field"><span>{label}</span><select value={cfg[key]} onChange={e=>update(key,e.target.value)}>{options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+ const color=(label,key)=><label className="ad-field"><span>{label}</span><input type="color" value={cfg[key]} onChange={e=>update(key,e.target.value)}/></label>
+ return <details className="fx-effect-options" open={fw||id==='year2027'}>
+ <summary><strong>{effect.name}</strong><span>{cfg.mode==='continuous'?'Continuous':cfg.duration+'s · every '+Math.floor(cfg.repeat/60)+'m '+cfg.repeat%60+'s'}</span></summary>
+ <div className="fx-effect-body"><p>These settings affect only {effect.name.toLowerCase()}, not the other effects.</p>
+ <div className="ad-field-grid">
+ {!character&&!fw&&sel('Display mode','mode',[['continuous','Continuous while season is active'],['timed','Repeat in a timed window']])}
+ {cfg.mode==='timed'&&<>{n(character?'Visible / travel duration (seconds)':'Visible duration (seconds)','duration',character?3:fw?4:1,character?30:600)}<RepeatInput label={effect.name+' repeat'} min={character?5:fw?8:5} value={cfg.repeat} onChange={v=>update('repeat',v)}/></>}
+ {sel('Animation speed','speed',[['slow','Slow'],['normal','Normal'],['fast','Fast']])}
+ {n('Opacity (%)','opacity',20,100)}
+ {!character&&<>{color('Effect colour','color')}{sel('Intensity / density','intensity',[['low','Low'],['medium','Balanced'],['high','High (device adapts)']])}{n(fw?'Burst size (%)':'Effect size (%)','scale',50,160)}</>}
+ {fw&&<>{n('Rockets per show','count',1,5)}{n('Launch separation (seconds)','spacing',1,3,.5)}{sel('Burst shape','shape',[['round','Classic spherical'],['mixed','Classic + heart sparks'],['heart','Heart-shaped sparks']])}{cfg.shape!=='round'&&color('Heart spark colour','heartColor')}</>}
+ {character&&<>{id==='year2027'&&sel('2027 artwork style','artVariant',[['vibrant','Vibrant cyan / pink / gold'],['gold','Classic metallic gold']])}{sel('Movement / reveal','route',FLIGHT_ROUTES)}{sel('Vertical placement','position',[['top','Upper screen'],['middle','Middle screen'],['bottom','Lower screen']])}{n('Artwork size (px)','size',60,450)}{n('Brightness (%)','brightness',60,160)}{n('Colour saturation (%)','saturation',30,200)}{n('Hue shift (degrees)','hue',-180,180)}<label className="ad-check"><input type="checkbox" checked={cfg.trail} onChange={e=>update('trail',e.target.checked)}/> Optional path trace</label>{cfg.trail&&color('Trail colour','trailColor')}</>}
+ </div><button className="ad-small" onClick={()=>onChange({...season,effectSettings:{...season.effectSettings,[id]:effectDefaults(season,id)}})}><RotateCcw size={14}/> Reset this effect</button></div>
+ </details>
+}
 function ScheduleEditor({season,onChange,onUpload,busy,demo}){
  const set=(key,value)=>onChange({...season,[key]:value,...(key==='end'&&season.pausedUntil===season.end?{pausedUntil:value}:{})})
  const toggle=id=>set('effects',season.effects.includes(id)?season.effects.filter(e=>e!==id):[...season.effects,id])
@@ -42,40 +68,18 @@ function ScheduleEditor({season,onChange,onUpload,busy,demo}){
  <div className="fx-divider"/>
  <div className="fx-section-title"><div><h3>Free effect library</h3><p>Mix up to three original, lightweight effects.</p></div><span className="ad-pill">{season.effects.length}/3</span></div>
  <div className="fx-library">{EFFECTS.map((effect,i)=><button key={effect.id} className={'fx-effect-card '+(season.effects.includes(effect.id)?'fx-selected':'')} onClick={()=>toggle(effect.id)} disabled={!season.effects.includes(effect.id)&&season.effects.length>=3} aria-pressed={season.effects.includes(effect.id)}><span className={'fx-art fx-art-'+effect.id} aria-hidden="true">{['✦','❄','✧','◇','✿','☄','◉','◌','☾','✧','☾','✦'][i]}</span><div><strong>{effect.name}</strong><small>{effect.description}</small></div><span className="fx-check">{season.effects.includes(effect.id)?'✓':'+'}</span></button>)}</div>
- <div className="ad-field-grid fx-settings">
-  <label className="ad-field"><span>Intensity</span><select value={season.intensity} onChange={e=>set('intensity',e.target.value)}><option value="low">Low</option><option value="medium">Balanced</option><option value="high">High (desktop adapts)</option></select></label>
-  <label className="ad-field"><span>Animation speed</span><select value={season.speed} onChange={e=>set('speed',e.target.value)}><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>
- </div>
- {season.effects.includes('fireworks')&&<><div className="fx-divider"/><div className="fx-section-title"><div><h3>Firework choreography</h3><p>Customize each launch sequence and how often it repeats.</p></div></div><div className="ad-field-grid">
- <RepeatInput label="Firework show repeat" value={season.fireworkRepeat} onChange={v=>set('fireworkRepeat',v)} min={15}/>
- <label className="ad-field"><span>Rockets per show</span><input type="number" min="1" max="5" value={season.fireworkCount} onChange={e=>set('fireworkCount',Number(e.target.value))}/></label>
- <label className="ad-field"><span>Launch separation (seconds)</span><input type="number" step="0.5" min="1" max="3" value={season.fireworkSpacing} onChange={e=>set('fireworkSpacing',Number(e.target.value))}/></label>
- <label className="ad-field"><span>Burst size (%)</span><input type="number" min="70" max="160" value={season.fireworkScale} onChange={e=>set('fireworkScale',Number(e.target.value))}/></label>
- <label className="ad-field"><span>Firework colour</span><input type="color" value={season.fireworkColor} onChange={e=>set('fireworkColor',e.target.value)}/></label><label className="ad-field"><span>Firework burst shape</span><select value={season.fireworkShape} onChange={e=>set('fireworkShape',e.target.value)}><option value="round">Classic spherical fireworks</option><option value="mixed">Classic + pink heart burst</option><option value="heart">Heart-shaped sparks</option></select></label>
- {season.fireworkShape!=='round'&&<label className="ad-field"><span>Heart spark colour</span><input type="color" value={season.fireworkHeartColor} onChange={e=>set('fireworkHeartColor',e.target.value)}/></label>}
- </div></>}
  <div className="fx-divider"/>
- <div className="fx-section-title"><div><h3>Character choreography</h3><p>Choose a subtle reveal or a flight route. Paths do not need to be drawn on screen.</p></div></div>
- <div className="ad-field-grid">
-  <label className="ad-field"><span>Built-in flight path</span><select value={season.characterRoute} onChange={e=>set('characterRoute',e.target.value)}>{FLIGHT_ROUTES.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-  <label className="ad-field"><span>Flyby duration (seconds)</span><input type="number" min="5" max="18" value={season.characterTravel} onChange={e=>set('characterTravel',Number(e.target.value))}/></label>
-  <RepeatInput label="Character repeat" value={season.characterInterval} onChange={v=>set('characterInterval',v)} min={20}/>
-  <label className="ad-field"><span>Character size (px)</span><input type="number" min="80" max="450" value={season.characterSize} onChange={e=>set('characterSize',Number(e.target.value))}/></label>
-  <label className="ad-field"><span>Character vertical placement</span><select value={season.characterPosition} onChange={e=>set('characterPosition',e.target.value)}><option value="top">Upper screen</option><option value="middle">Middle screen</option><option value="bottom">Lower screen</option></select></label>
-  <label className="ad-check"><input type="checkbox" checked={season.characterTrail} onChange={e=>set('characterTrail',e.target.checked)}/> Optional path trace (off by default)</label><label className="ad-field"><span>Light trail colour</span><input type="color" value={season.characterTrailColor} onChange={e=>set('characterTrailColor',e.target.value)}/></label>
- </div>
+ <div className="fx-section-title"><div><h3>Customize each effect</h3><p>Set independent duration, frequency, colours and visual settings. Deselecting an effect preserves its configuration.</p></div></div>
+ {season.effects.map(id=><EffectOptions key={id} effect={EFFECTS.find(e=>e.id===id)} season={season} onChange={onChange}/>)}
  <div className="fx-divider"/>
  <div className="fx-section-title"><div><h3>Custom animation</h3><p>Upload a transparent PNG, WebP or animated WebP (maximum 2 MB). No scripts or paid services.</p></div></div>
  <div className="ad-field-grid">
   <div className="ad-field ad-wide">{season.assetUrl&&<img className="fx-custom-preview" src={season.assetUrl} alt="Selected animation asset"/>}
    <label className="ad-upload"><Upload size={16}/> Upload PNG / WebP<input type="file" accept="image/png,image/webp" disabled={busy||demo} onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(file){const url=await onUpload(file);if(url)set('assetUrl',url)}}}/></label>
    {demo&&<small>Uploads are available only with the real owner account.</small>}{season.assetUrl&&<button className="ad-small ad-danger" onClick={()=>set('assetUrl','')}>Remove animation</button>}</div>
-  <label className="ad-field"><span>Movement</span><select value={season.assetMotion} onChange={e=>set('assetMotion',e.target.value)}>{FLIGHT_ROUTES.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-  <label className="ad-field"><span>Vertical placement</span><select value={season.assetPosition} onChange={e=>set('assetPosition',e.target.value)}><option value="top">Upper screen</option><option value="middle">Middle screen</option><option value="bottom">Lower screen</option></select></label>
-  <label className="ad-field"><span>Size (px)</span><input type="number" min="60" max="200" value={season.assetSize} onChange={e=>set('assetSize',Number(e.target.value))}/></label>
-  <label className="ad-field"><span>Custom flight duration (seconds)</span><input type="number" min="3" max="12" value={season.assetTravel} onChange={e=>set('assetTravel',Number(e.target.value))}/></label>
-  <RepeatInput label="Custom animation repeat" value={season.assetInterval} onChange={v=>set('assetInterval',v)} min={15}/>
  </div>
+ {season.assetUrl&&<EffectOptions key="custom" effect={{id:'custom',name:'Uploaded animation'}} season={season} onChange={onChange}/>}
+
  </>
 }
 export default function SeasonStudio(){

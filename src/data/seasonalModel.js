@@ -1,3 +1,4 @@
+import {normalizeEffectSettings} from './effectModel.js'
 // Seasonal schedules use Sri Lanka local time, independent of a visitor's timezone.
 export const MAX_SEASONS=12
 export const EFFECTS=[
@@ -12,12 +13,12 @@ export const EFFECTS=[
  {id:'moonlight',name:'Crescent moonlight',description:'Quiet silver crescent and star glints'},
  {id:'heritage',name:'Heritage lights',description:'A restrained maroon, gold and green glow'},
  {id:'ghost',name:'Moonlit ghost flyby',description:'Photoreal spectral figure follows a flight path'},
- {id:'year2027',name:'Gold 2027 flyby',description:'Cinematic dimensional gold numerals and light trail'},
+ {id:'year2027',name:'Colourful 2027',description:'Cyan, magenta and gold dimensional artwork'},
 ]
 export const FLIGHT_ROUTES=[['fly','Left → Right'],['reverse','Right → Left'],['float','Gentle hover'],['wave','S-curve flyby'],['orbit','Full loop'],['heart','Heart-shaped flight path'],['reveal','Cinematic reveal (no flight line)']]
 const routeIds=new Set(FLIGHT_ROUTES.map(([id])=>id))
 export const PRESETS=[
- {name:'New Year 2027',message:'Happy New Year 2027!',effects:['fireworks','meteor','year2027'],accent:'#F2C678',characterRoute:'reveal',characterTrailColor:'#FF3DA9',fireworkColor:'#FFC56B',fireworkShape:'mixed',fireworkHeartColor:'#FF4D99'},
+ {name:'New Year 2027',message:'Happy New Year 2027!',effects:['fireworks','meteor','year2027'],accent:'#F2C678',characterRoute:'reveal',characterTrailColor:'#FF3DA9',fireworkColor:'#FFC56B',fireworkShape:'mixed',fireworkHeartColor:'#FF4D99',intensity:'high'},
  {name:'Christmas',message:'Merry Christmas!',effects:['snow','sleigh'],accent:'#BDEAFF',characterRoute:'heart'},
  {name:'Vesak',message:'Wishing you a peaceful Vesak',effects:['lanterns','meteor'],accent:'#F8C86E'},
  {name:'Sinhala & Tamil New Year',message:'Happy Sinhala & Tamil New Year!',effects:['petals','lanterns'],accent:'#FFB86B'},
@@ -41,7 +42,7 @@ export function seasonTime(value){
 }
 export const sriLankaInput=time=>new Date(time+330*60000).toISOString().slice(0,16)
 export function makeSeason(preset=PRESETS[0],now=Date.now(),id=globalThis.crypto.randomUUID()){
- return {id,name:preset.name,message:preset.message,effects:[...preset.effects],accent:preset.accent,start:sriLankaInput(now),end:sriLankaInput(now+86400000),enabled:true,intensity:'medium',speed:'normal',assetUrl:'',assetMotion:'fly',assetPosition:'middle',assetSize:110,assetInterval:45,assetTravel:8,characterRoute:preset.characterRoute||'fly',characterInterval:34,characterTravel:11,characterSize:300,characterPosition:'middle',characterTrail:false,characterTrailColor:preset.characterTrailColor||preset.accent,fireworkColor:preset.fireworkColor||preset.accent,fireworkShape:preset.fireworkShape||'round',fireworkHeartColor:preset.fireworkHeartColor||'#FF4D99',fireworkRepeat:24,fireworkCount:4,fireworkSpacing:2,fireworkScale:130,pausedUntil:''}
+ return {id,name:preset.name,message:preset.message,effects:[...preset.effects],accent:preset.accent,start:sriLankaInput(now),end:sriLankaInput(now+86400000),enabled:true,intensity:preset.intensity||'medium',speed:'normal',assetUrl:'',assetMotion:'fly',assetPosition:'middle',assetSize:110,assetInterval:45,assetTravel:8,characterRoute:preset.characterRoute||'fly',characterInterval:34,characterTravel:11,characterSize:300,characterPosition:'middle',characterTrail:false,characterTrailColor:preset.characterTrailColor||preset.accent,fireworkColor:preset.fireworkColor||preset.accent,fireworkShape:preset.fireworkShape||'round',fireworkHeartColor:preset.fireworkHeartColor||'#FF4D99',fireworkRepeat:24,fireworkCount:4,fireworkSpacing:2,fireworkScale:130,effectSettings:{},pausedUntil:''}
 }
 export function normalizeSeasons(input){
  const errors=[]
@@ -82,8 +83,10 @@ export function normalizeSeasons(input){
   if(!Number.isInteger(fireworkRepeat)||fireworkRepeat<15||fireworkRepeat>3600||!Number.isInteger(fireworkCount)||fireworkCount<1||fireworkCount>5||!Number.isFinite(fireworkSpacing)||fireworkSpacing<1||fireworkSpacing>3||!Number.isInteger(fireworkScale)||fireworkScale<70||fireworkScale>160)errors.push(prefix+'invalid fireworks timing or size')
   const pausedUntil=s?.pausedUntil??''
   if(pausedUntil!==''&&!Number.isFinite(seasonTime(pausedUntil)))errors.push(prefix+'invalid pause time')
-  return {id,name,message,start,end,effects,enabled:s?.enabled,accent:s?.accent,intensity:s?.intensity,speed:s?.speed,assetUrl,assetMotion:s?.assetMotion,assetPosition,assetSize:s?.assetSize,assetInterval:s?.assetInterval,assetTravel,characterRoute,characterInterval,characterTravel,characterSize,characterPosition,characterTrail,characterTrailColor,fireworkColor,fireworkShape,fireworkHeartColor,fireworkRepeat,fireworkCount,fireworkSpacing,fireworkScale,pausedUntil}
+  const base={id,name,message,start,end,effects,enabled:s?.enabled,accent:s?.accent,intensity:s?.intensity,speed:s?.speed,assetUrl,assetMotion:s?.assetMotion,assetPosition,assetSize:s?.assetSize,assetInterval:s?.assetInterval,assetTravel,characterRoute,characterInterval,characterTravel,characterSize,characterPosition,characterTrail,characterTrailColor,fireworkColor,fireworkShape,fireworkHeartColor,fireworkRepeat,fireworkCount,fireworkSpacing,fireworkScale,pausedUntil}
+  const perEffect=normalizeEffectSettings(s?.effectSettings,base,[...ids]);errors.push(...perEffect.errors.map(e=>prefix+e));return {...base,effectSettings:perEffect.data}
  })
+ if(new TextEncoder().encode(JSON.stringify(data)).length>36000)errors.push('Season settings are too large; remove unused schedules or effect configurations.')
  return {data,errors}
 }
 export function scheduledSeason(seasons,now=Date.now()){

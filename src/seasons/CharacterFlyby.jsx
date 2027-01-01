@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react'
 import {flightPath} from './flightPaths.js'
 
-export default function CharacterFlyby({src,route='fly',interval=34,travel=11,trail=false,accent='#F2C678',position='middle',size=300,compact=false,speed=1,mirror=true,preview=false}){
+export default function CharacterFlyby({src,route='fly',interval=34,travel=11,trail=false,accent='#F2C678',position='middle',size=300,compact=false,speed=1,mirror=true,preview=false,brightness=100,saturation=100,hue=0}){
  const holder=useRef(null),sprite=useRef(null),svg=useRef(null),path=useRef(null),glow=useRef(null)
  useEffect(()=>{
   const box=holder.current,img=sprite.current,line=path.current,halo=glow.current,vector=svg.current
@@ -40,7 +40,7 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
     const depth=.76+appear*.24+Math.sin(p*Math.PI)*.025
     img.style.opacity=String(opacity)
     img.style.transform=`translate3d(${targetX}px,${targetY-drift}px,0) translate(-50%,-50%) perspective(900px) rotateY(${(1-appear)*-10+Math.sin(p*Math.PI)*2}deg) scale(${depth})`
-    img.style.filter=`blur(${(1-appear)*3+(1-fade)*2}px) drop-shadow(0 0 18px #EDBF7540)`
+    img.style.filter=`blur(${(1-appear)*3+(1-fade)*2}px) drop-shadow(0 0 18px #EDBF7540) brightness(${brightness}%) saturate(${saturation}%) hue-rotate(${hue}deg)`
     for(const elem of [line,halo])elem.style.opacity='0'
     return
    }
@@ -51,13 +51,13 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
    const depth=1+Math.sin(p*Math.PI)*.12
    const alpha=time<0||time>duration?0:Math.min(1,time/400,(duration-time)/450)*.94
    img.style.transform=`translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%) rotate(${tilt}deg) scale(${depth*facing},${depth})`
-   img.style.opacity=String(Math.max(0,alpha));img.style.filter=''
+   img.style.opacity=String(Math.max(0,alpha));img.style.filter=`brightness(${brightness}%) saturate(${saturation}%) hue-rotate(${hue}deg) drop-shadow(0 10px 14px #0008)`
    const fade=time<0?0:time<=duration?1:Math.max(0,1-(time-duration)/1800)
    for(const elem of [line,halo]){elem.style.strokeDashoffset=String(length*(1-p));elem.style.opacity=String(trail?fade:0)}
   }
   raf=requestAnimationFrame(animate)
   return()=>{cancelAnimationFrame(raf);observer.disconnect()}
- },[route,interval,travel,trail,position,size,compact,speed,mirror,preview])
+ },[route,interval,travel,trail,position,size,compact,speed,mirror,preview,brightness,saturation,hue])
  return <div className="fx-character" ref={holder} style={{'--trail-colour':accent}}>
   <svg ref={svg} className="fx-character-trail" aria-hidden="true"><path ref={glow} stroke={accent} strokeWidth="9" className="fx-character-glow"/><path ref={path} stroke={accent} strokeWidth="2.5" className="fx-character-line"/></svg>
   <img ref={sprite} src={src} className="fx-character-sprite" alt="" decoding="async"/>
