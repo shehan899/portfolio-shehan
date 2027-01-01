@@ -7,10 +7,6 @@
 @keyframes fx-snow-fall{0%{transform:translate3d(0,-2vh,0);opacity:0}12%{opacity:.85}100%{transform:translate3d(var(--drift),112vh,0);opacity:.15}}
 .fx-petals>i{top:-22px;width:calc(var(--size)*2);height:calc(var(--size)*1.3);border-radius:80% 12% 70% 16%;background:linear-gradient(145deg,#ffe2a8,var(--fx-accent),#f18275);opacity:.8;animation-name:fx-petal-fall}
 @keyframes fx-petal-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112vh,0) rotate(450deg);opacity:0}}
-.fx-lanterns>i{bottom:-80px;width:34px;height:42px;background:radial-gradient(ellipse at 50% 65%,#fff1bb 0%,#ffcc71 37%,#d88f46 75%);border:1px solid #f5c46c;border-radius:30% 30% 25% 25%;box-shadow:0 0 30px #ffbd654d;animation-name:fx-lantern-rise;animation-duration:calc(14s*var(--fx-speed) + var(--i)*2s)}
-.fx-lanterns>i:before{content:'';position:absolute;inset:1px 6px;border-inline:1px solid #c68b4f88;border-radius:45%}
-.fx-lanterns>i:after{content:'';position:absolute;bottom:-6px;left:6px;right:6px;height:5px;border-radius:30%;background:#9c613a}
-@keyframes fx-lantern-rise{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}12%{opacity:.65}100%{transform:translate3d(var(--drift),-115vh,0) rotate(10deg);opacity:0}}
 .fx-meteor>i{top:12%;width:96px;height:2px;border-radius:100%;background:linear-gradient(90deg,transparent,#d4edff,#fff);animation-name:fx-meteor-flight;animation-duration:calc(9s*var(--fx-speed) + var(--i)*1s)}
 @keyframes fx-meteor-flight{0%,74%{transform:translate3d(-28vw,-25vh,0) rotate(27deg);opacity:0}77%{opacity:.85}89%,100%{transform:translate3d(30vw,14vh,0) rotate(27deg);opacity:0}}
 .fx-burst{position:absolute;left:var(--bx);top:var(--by);width:1px;height:1px;animation:fx-burst calc(9s*var(--fx-speed)) var(--bd) infinite}
@@ -38,13 +34,11 @@
 .fx-contained{container-type:size}
 .fx-contained .fx-snow>i{animation-name:fx-preview-snow}
 .fx-contained .fx-petals>i{animation-name:fx-preview-petals}
-.fx-contained .fx-lanterns>i{animation-name:fx-preview-lantern}
 .fx-contained .fx-flyby{animation-name:fx-preview-sleigh}
 .fx-contained .fx-asset.fx-fly{animation-name:fx-preview-asset}
 .fx-contained .fx-asset.fx-reverse{animation-name:fx-preview-reverse}
 @keyframes fx-preview-snow{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112cqh,0);opacity:0}}
 @keyframes fx-preview-petals{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112cqh,0) rotate(450deg);opacity:0}}
-@keyframes fx-preview-lantern{0%{transform:translateY(0);opacity:0}10%{opacity:.7}100%{transform:translateY(calc(-115cqh - 80px));opacity:0}}
 @keyframes fx-preview-sleigh{0%,60%{transform:translateX(-110%);opacity:0}62%{opacity:.9}96%,100%{transform:translateX(110cqw);opacity:0}}
 @keyframes fx-preview-asset{0%,60%{transform:translateX(-110%);opacity:0}64%{opacity:.9}96%,100%{transform:translateX(110cqw);opacity:0}}
 @keyframes fx-preview-reverse{0%,60%{transform:translateX(110%);opacity:0}64%{opacity:.9}96%,100%{transform:translateX(-110cqw);opacity:0}}
@@ -66,10 +60,6 @@
 .fx-heritage-lights>i:nth-child(2){right:12%;top:31%;background:radial-gradient(ellipse,#7b253527,transparent 65%);animation-delay:-4s}
 .fx-heritage-lights>i:nth-child(3){right:0;top:65%;background:radial-gradient(ellipse,#26765b20,transparent 65%);animation-delay:-7s}
 @keyframes fx-heritage-drift{from{transform:translateX(2%) scale(.95);opacity:.35}to{transform:translateX(-5%) scale(1.1);opacity:.8}}
-/* Distant paper koodu lighting rather than a shiny 3-D lantern. */
-.fx-lanterns>i{width:31px;height:37px;border-radius:0;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:radial-gradient(ellipse,#fff9e7 5%,var(--fx-accent) 27%,#b47d45 86%);filter:drop-shadow(0 0 9px #ffdc97a0);box-shadow:none;border:1px solid #fff1c9;opacity:.65}
-.fx-lanterns>i:before{inset:1px 8px;border-inline:1px solid #76563578;border-radius:0;transform:skew(-6deg)}
-.fx-lanterns>i:after{bottom:0;left:30%;right:30%;height:2px;background:#794b2c}
 .fx-sleigh-art{filter:brightness(.6) saturate(.62) drop-shadow(0 0 9px #f9d3a055);opacity:.88}
 
 .fx-character{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -87,7 +77,6 @@
 .fx-effect-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .fx-effect-layer .fx-particles>i{width:calc(var(--size)*var(--fx-effect-scale));height:calc(var(--size)*var(--fx-effect-scale))}
 .fx-effect-layer .fx-petals>i{width:calc(var(--size)*2*var(--fx-effect-scale));height:calc(var(--size)*1.3*var(--fx-effect-scale))}
-.fx-effect-layer .fx-lanterns>i{width:calc(31px*var(--fx-effect-scale));height:calc(37px*var(--fx-effect-scale))}
 .fx-effect-layer .fx-bokeh>i{width:calc(var(--size)*6*var(--fx-effect-scale));height:calc(var(--size)*6*var(--fx-effect-scale))}
 .fx-effect-layer .fx-meteor>i{width:calc(96px*var(--fx-effect-scale));height:calc(2px*var(--fx-effect-scale))}
 .fx-effect-layer .fx-moonlight{width:calc(clamp(38px,6vw,85px)*var(--fx-effect-scale))}
@@ -99,3 +88,15 @@
 .fx-effect-layer .fx-heritage-lights>i{animation-duration:calc(12s*var(--fx-speed));scale:var(--fx-effect-scale);background:radial-gradient(ellipse,color-mix(in srgb,var(--fx-accent) 21%,transparent),transparent 66%)}
 
 .fx-spark-written-year{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* Anchored decorations: each paper lantern sways around its hanging cord. */
+.fx-hanging-lanterns{position:absolute;inset:0;overflow:hidden}
+.fx-koodu{position:absolute;top:0;left:var(--koodu-x);width:calc(clamp(36px,5.4vw,75px)*var(--fx-effect-scale)*var(--koodu-depth));transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite;opacity:.88}
+.fx-koodu-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 8px #ffcf7b33)}
+.fx-koodu-tassels{transform-origin:40px 111px;animation:fx-koodu-tassels calc(3.8s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
+@keyframes fx-koodu-sway{0%,100%{transform:translateX(-50%) rotate(-4deg)}50%{transform:translateX(-50%) rotate(5deg)}}
+@keyframes fx-koodu-tassels{0%,100%{transform:skewX(-5deg)}50%{transform:skewX(6deg)}}
+.fx-koodu-garland{position:absolute;top:0;width:min(19%,180px);height:auto;opacity:.78}
+.fx-koodu-garland-left{left:0}.fx-koodu-garland-right{right:0}
+.fx-contained .fx-koodu{width:calc(clamp(27px,7cqw,58px)*var(--fx-effect-scale)*var(--koodu-depth))}
+@media(max-width:600px){.fx-koodu{width:calc(clamp(31px,8vw,45px)*var(--fx-effect-scale)*var(--koodu-depth))}.fx-koodu-garland{width:25%}}

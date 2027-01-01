@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {makeSeason,PRESETS,normalizeSeasons} from './seasonalModel.js'
-import {resolveEffect,effectDefaults,normalizeEffectSettings} from './effectModel.js'
+import {resolveEffect,effectDefaults,normalizeEffectSettings,routeAllowed} from './effectModel.js'
 const sample=()=>makeSeason(PRESETS[0],Date.parse('2027-01-01T00:00:00+05:30'),'new-year')
 test('independent New Year effects default to frequent fireworks and occasional artwork',()=>{
  const s=sample(),fw=resolveEffect(s,'fireworks'),art=resolveEffect(s,'year2027')
@@ -35,4 +35,49 @@ test('invalid per-effect configuration rejected and legacy schedules still valid
  for(const invalid of [{unknown:{}},{fireworks:{repeat:0}},{fireworks:{duration:900}},{year2027:{repeat:5,duration:4}},{year2027:{hue:900}},{fireworks:{color:'url(javascript)'}},{meteor:{opacity:0}},{snow:{mode:'fake'}}]){
   assert.ok(normalizeEffectSettings(invalid,s,s.effects).errors.length)
  }
+})
+
+test('Christmas, Halloween, New Year and uploaded art have independent movement defaults',()=>{
+ const s=sample()
+ s.effects=['sleigh','ghost','year2027']
+ s.characterRoute='heart'
+ assert.equal(resolveEffect(s,'sleigh').route,'wave')
+ assert.equal(resolveEffect(s,'ghost').route,'drift')
+ assert.equal(resolveEffect(s,'year2027').route,'spark-write')
+ assert.equal(resolveEffect(s,'custom').route,'fly')
+ assert.equal(resolveEffect(s,'sleigh').trail,false)
+ for(const id of ['sleigh','ghost','year2027'])assert.equal(routeAllowed(id,'heart'),false)
+ assert.equal(routeAllowed('custom','heart'),true)
+})
+test('legacy saved hearts and Halloween loops automatically migrate without losing appearance or timing',()=>{
+ const s=sample()
+ s.effects=['sleigh','ghost','year2027']
+ s.characterRoute='heart'
+ s.effectSettings={
+  sleigh:{route:'heart',repeat:77,size:250,trail:true},
+  ghost:{route:'orbit',repeat:55},
+  year2027:{route:'heart',repeat:90},
+  custom:{route:'heart',repeat:88},
+ }
+ const result=normalizeSeasons([s])
+ assert.deepEqual(result.errors,[])
+ const normalized=result.data[0]
+ for(const record of [s,normalized]){
+  assert.equal(resolveEffect(record,'sleigh').route,'wave')
+  assert.equal(resolveEffect(record,'sleigh').repeat,77)
+  assert.equal(resolveEffect(record,'sleigh').size,250)
+  assert.equal(resolveEffect(record,'sleigh').trail,false)
+  assert.equal(resolveEffect(record,'ghost').route,'drift')
+  assert.equal(resolveEffect(record,'ghost').repeat,55)
+  assert.equal(resolveEffect(record,'year2027').route,'spark-write')
+  assert.equal(resolveEffect(record,'custom').route,'heart')
+ }
+ s.effectSettings.sleigh.route='reverse'
+ assert.equal(resolveEffect(s,'sleigh').route,'reverse')
+})
+test('non-New-Year legacy fireworks are round by default and explicit shape selection still works',()=>{
+ const s=sample();s.effects=['fireworks','sleigh']
+ assert.equal(resolveEffect(s,'fireworks').shape,'round')
+ s.effectSettings.fireworks={shape:'heart'}
+ assert.equal(resolveEffect(s,'fireworks').shape,'heart')
 })

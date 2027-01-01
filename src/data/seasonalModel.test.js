@@ -54,7 +54,8 @@ test('reject invalid effects, dates, unsafe assets, injected colours, oversized 
 test('cinematic character paths, custom PNG and distinct timing controls validate',()=>{
  const christmas=makeSeason(PRESETS.find(p=>p.name==='Christmas'),start,'christmas')
  const halloween=makeSeason(PRESETS.find(p=>p.name==='Halloween'),start,'halloween')
- assert.equal(christmas.characterRoute,'heart')
+ assert.equal(christmas.characterRoute,'wave')
+ assert.equal(halloween.characterRoute,'drift')
  assert.ok(halloween.effects.includes('ghost'))
  assert.ok(PRESETS[0].effects.includes('year2027'))
  christmas.assetUrl='https://project.supabase.co/storage/v1/object/public/portfolio-media/uploads/11111111-1111-4111-8111-111111111111.png'
@@ -86,4 +87,16 @@ test('cinematic New Year preset reveals artwork without tracing a path and uses 
  assert.equal(s.fireworkHeartColor,'#FF4D99')
  assert.deepEqual(normalizeSeasons([s]),{data:[s],errors:[]})
  for(const change of [{fireworkShape:'script'},{fireworkHeartColor:'url()'}])assert.ok(normalizeSeasons([{...s,...change}]).errors.length)
+})
+
+test('season presets express their own traditions rather than reusing a heart motif',()=>{
+ const preset=name=>PRESETS.find(p=>p.name===name)
+ assert.deepEqual(preset('Christmas').effects,['snow','sleigh'])
+ assert.deepEqual(preset('Vesak').effects,['lanterns','oil-lamps'])
+ assert.deepEqual(preset('Sinhala & Tamil New Year').effects,['petals','oil-lamps'])
+ assert.ok(preset('Poson').effects.includes('lanterns'))
+ assert.ok(preset('Halloween').effects.includes('ghost'))
+ assert.ok(preset('Eid').effects.includes('moonlight'))
+ assert.ok(PRESETS.every(p=>p.characterRoute!=='heart'))
+ assert.ok(PRESETS.filter(p=>p.fireworkShape==='mixed').every(p=>p.name==='New Year 2027'))
 })

@@ -5,23 +5,23 @@ export const EFFECTS=[
  {id:'fireworks',name:'Celestial fireworks',description:'Layered rocket bursts with glowing trails'},
  {id:'snow',name:'Snowfall',description:'Slow, layered snow crystals'},
  {id:'sleigh',name:'Santa’s sleigh',description:'A silver and red illustrated sleigh flyby'},
- {id:'lanterns',name:'Vesak lanterns',description:'Warm floating paper lanterns'},
+ {id:'lanterns',name:'Vesak lanterns',description:'Hanging octagonal paper koodu, gently swaying with garlands'},
  {id:'petals',name:'Avurudu blossoms',description:'Soft golden and coral petals'},
  {id:'meteor',name:'Shooting stars',description:'Silver trails across the night sky'},
  {id:'oil-lamps',name:'Oil lamp glow',description:'Natural amber flames and soft light pools'},
  {id:'bokeh',name:'Golden bokeh',description:'Soft-focus photographic festival lights'},
  {id:'moonlight',name:'Crescent moonlight',description:'Quiet silver crescent and star glints'},
  {id:'heritage',name:'Heritage lights',description:'A restrained maroon, gold and green glow'},
- {id:'ghost',name:'Moonlit ghost flyby',description:'Photoreal spectral figure follows a flight path'},
+ {id:'ghost',name:'Moonlit ghost flyby',description:'Photoreal spectral figure gently floats across the screen'},
  {id:'year2027',name:'Colourful 2027',description:'Cyan, magenta and gold dimensional artwork'},
 ]
-export const FLIGHT_ROUTES=[['fly','Left → Right'],['reverse','Right → Left'],['float','Gentle hover'],['wave','S-curve flyby'],['orbit','Full loop'],['heart','Heart-shaped flight path'],['reveal','Cinematic reveal (no flight line)']]
+export const FLIGHT_ROUTES=[['fly','Left → Right'],['reverse','Right → Left'],['float','Gentle hover'],['wave','S-curve flyby'],['drift','Floating flyby'],['orbit','Full loop'],['heart','Heart-shaped flight path'],['reveal','Cinematic reveal (no flight line)']]
 const routeIds=new Set(FLIGHT_ROUTES.map(([id])=>id))
 export const PRESETS=[
  {name:'New Year 2027',message:'Happy New Year 2027!',effects:['fireworks','meteor','year2027'],accent:'#F2C678',characterRoute:'reveal',characterTrailColor:'#FF3DA9',fireworkColor:'#FFC56B',fireworkShape:'mixed',fireworkHeartColor:'#FF4D99',intensity:'high'},
- {name:'Christmas',message:'Merry Christmas!',effects:['snow','sleigh'],accent:'#BDEAFF',characterRoute:'heart'},
- {name:'Vesak',message:'Wishing you a peaceful Vesak',effects:['lanterns','meteor'],accent:'#F8C86E'},
- {name:'Sinhala & Tamil New Year',message:'Happy Sinhala & Tamil New Year!',effects:['petals','lanterns'],accent:'#FFB86B'},
+ {name:'Christmas',message:'Merry Christmas!',effects:['snow','sleigh'],accent:'#BDEAFF',characterRoute:'wave'},
+ {name:'Vesak',message:'Wishing you a peaceful Vesak',effects:['lanterns','oil-lamps'],accent:'#F8C86E'},
+ {name:'Sinhala & Tamil New Year',message:'Happy Sinhala & Tamil New Year!',effects:['petals','oil-lamps'],accent:'#FFB86B'},
  {name:'Celebration',message:'Something wonderful to celebrate',effects:['fireworks','bokeh'],accent:'#A9D8FF'},
  {name:'Poson',message:'Wishing you a peaceful Poson Poya',effects:['lanterns','oil-lamps'],accent:'#F3E4CC'},
  {name:'Deepavali',message:'Wishing you a luminous Deepavali',effects:['oil-lamps','bokeh'],accent:'#FFC16A'},
@@ -29,7 +29,7 @@ export const PRESETS=[
  {name:'Thai Pongal',message:'Happy Thai Pongal',effects:['petals','oil-lamps'],accent:'#E9AE58'},
  {name:'Independence Day',message:'Happy Independence Day, Sri Lanka',effects:['heritage','fireworks'],accent:'#E2B661'},
  {name:'Esala Season',message:'Wishing you a peaceful Esala season',effects:['oil-lamps','lanterns'],accent:'#F6D09A'},
- {name:'Halloween',message:'A little Halloween magic',effects:['ghost','moonlight','bokeh'],accent:'#D6D2EE',characterRoute:'orbit'},
+ {name:'Halloween',message:'A little Halloween magic',effects:['ghost','moonlight','bokeh'],accent:'#D6D2EE',characterRoute:'drift'},
 ]
 const ids=new Set(EFFECTS.map(e=>e.id))
 const hasControls=text=>[...text].some(char=>char.charCodeAt(0)<32||char.charCodeAt(0)===127)

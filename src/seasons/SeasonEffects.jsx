@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import RealFireworks from './RealFireworks.jsx'
 import CharacterFlyby from './CharacterFlyby.jsx'
+import HangingLanterns from './HangingLanterns.jsx'
 import SparkWrittenYear from './SparkWrittenYear.jsx'
 import {resolveEffect,normalizeEffectSettings,CHARACTER_IDS} from '../data/effectModel.js'
 import santa from '../assets/seasonal/santa-sleigh.webp'
@@ -50,12 +51,13 @@ function SingleEffect({effect,season,compact,fixed}){
  if(effect==='year2027'&&cfg.route==='spark-write')content=<SparkWrittenYear src={yearArt} cfg={cfg} compact={compact} preview={!fixed}/>
  else if(CHARACTER_IDS.includes(effect))content=<CharacterFlyby src={effect==='custom'?season.assetUrl:effect==='sleigh'?santa:effect==='ghost'?ghost:yearArt} route={cfg.route} interval={cfg.repeat} travel={cfg.duration} trail={cfg.trail} accent={cfg.trailColor} position={cfg.position} size={cfg.size} compact={compact} speed={speed} mirror={effect==='sleigh'||effect==='ghost'} preview={!fixed} brightness={cfg.brightness} saturation={cfg.saturation} hue={cfg.hue}/>
  else if(effect==='fireworks')content=<RealFireworks accent={cfg.color} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={cfg.repeat} volleys={cfg.count} spacing={cfg.spacing} scale={cfg.scale} shape={cfg.shape} heartColor={cfg.heartColor}/>
+ else if(effect==='lanterns')content=<HangingLanterns count={Math.min(5,Math.ceil(count/4))} compact={compact}/>
  else if(effect==='moonlight')content=<div className="fx-moonlight"><span/></div>
  else if(effect==='heritage')content=<div className="fx-heritage-lights">{[0,1,2].slice(0,effective==='high'?3:effective==='medium'?2:1).map(n=><i key={n}/>)}</div>
  else if(effect==='oil-lamps')content=<div className="fx-oil-lamps">{[0,1,2].slice(0,compact||effective==='low'?2:3).map(n=><i key={n} style={{'--lamp-x':(n===0?8:n===1?83:48)+'%','--lamp-delay':(-n*1.1)+'s'}}><span/></i>)}</div>
  else{
-  const n=effect==='lanterns'?Math.min(5,Math.ceil(count/4)):effect==='meteor'?Math.min(4,Math.ceil(count/5)):effect==='bokeh'?Math.min(9,count):count
-  content=<div className={'fx-particles fx-'+effect}>{Array.from({length:n},(_,i)=><i key={i} style={particleStyle(i,n)}>{effect==='lanterns'&&<span/>}</i>)}</div>
+  const n=effect==='meteor'?Math.min(4,Math.ceil(count/5)):effect==='bokeh'?Math.min(9,count):count
+  content=<div className={'fx-particles fx-'+effect}>{Array.from({length:n},(_,i)=><i key={i} style={particleStyle(i,n)}/>)}</div>
  }
  const body=<div className="fx-effect-layer" style={{'--fx-accent':cfg.color,'--fx-speed':speed,'--fx-effect-scale':cfg.scale/100,opacity:cfg.opacity/100}}>{content}</div>
  return CHARACTER_IDS.includes(effect)?body:<EffectWindow mode={cfg.mode} repeat={cfg.repeat} duration={cfg.duration}>{body}</EffectWindow>
