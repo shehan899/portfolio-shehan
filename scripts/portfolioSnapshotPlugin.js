@@ -28,7 +28,7 @@ export function portfolioSnapshotPlugin({build,url='',key=''}){
   resolveId(id){if(id===MODULE)return '\0'+MODULE},
   async load(id){if(id==='\0'+MODULE)return 'export default '+JSON.stringify(await snapshot())},
   async transformIndexHtml(html,ctx){
-    if(ctx.filename?.replace(/\\/g,'/').endsWith('/admin/index.html')){
+    if(ctx.filename?.replace(/\\/g,'/') .match(/\/(?:admin|seasons)\/index\.html$/)){
       if(!build)return html
       // Static GitHub Pages supports a meta CSP; frame-ancestors must be a real HTTP header.
       const endpoint=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)?' '+url:''

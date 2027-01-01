@@ -18,6 +18,6 @@ export default defineConfig(({ mode, command }) => {
       { name: 'portfolio-contact', configureServer: mount, configurePreviewServer: mount },
     ],
     base: './',
-    build: {rolldownOptions: {input: {portfolio: resolve(import.meta.dirname,'index.html'), admin: resolve(import.meta.dirname,'admin/index.html'), quick: resolve(import.meta.dirname,'quick/index.html')}}},
+    build: {rolldownOptions: {input: {portfolio: resolve(import.meta.dirname,'index.html'), admin: resolve(import.meta.dirname,'admin/index.html'), quick: resolve(import.meta.dirname,'quick/index.html'), seasons: resolve(import.meta.dirname,'seasons/index.html')}}},
   }
 })

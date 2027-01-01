@@ -1,0 +1,84 @@
+.fx-layer{pointer-events:none;overflow:hidden;isolation:isolate;contain:layout style paint;inset:0}
+.fx-fixed{position:fixed;z-index:12}
+.fx-contained{position:absolute;z-index:1}
+.fx-particles,.fx-bursts{position:absolute;inset:0}
+.fx-particles>i{position:absolute;display:block;left:var(--x);width:var(--size);height:var(--size);animation-delay:var(--delay);animation-duration:calc(var(--duration)*var(--fx-speed));animation-iteration-count:infinite;animation-timing-function:linear;will-change:transform,opacity}
+.fx-snow>i{top:-16px;border-radius:50%;background:#f5fcff;box-shadow:0 0 7px #bce5ff99;opacity:.7;animation-name:fx-snow-fall}
+@keyframes fx-snow-fall{0%{transform:translate3d(0,-2vh,0);opacity:0}12%{opacity:.85}100%{transform:translate3d(var(--drift),112vh,0);opacity:.15}}
+.fx-petals>i{top:-22px;width:calc(var(--size)*2);height:calc(var(--size)*1.3);border-radius:80% 12% 70% 16%;background:linear-gradient(145deg,#ffe2a8,var(--fx-accent),#f18275);opacity:.8;animation-name:fx-petal-fall}
+@keyframes fx-petal-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112vh,0) rotate(450deg);opacity:0}}
+.fx-lanterns>i{bottom:-80px;width:34px;height:42px;background:radial-gradient(ellipse at 50% 65%,#fff1bb 0%,#ffcc71 37%,#d88f46 75%);border:1px solid #f5c46c;border-radius:30% 30% 25% 25%;box-shadow:0 0 30px #ffbd654d;animation-name:fx-lantern-rise;animation-duration:calc(14s*var(--fx-speed) + var(--i)*2s)}
+.fx-lanterns>i:before{content:'';position:absolute;inset:1px 6px;border-inline:1px solid #c68b4f88;border-radius:45%}
+.fx-lanterns>i:after{content:'';position:absolute;bottom:-6px;left:6px;right:6px;height:5px;border-radius:30%;background:#9c613a}
+@keyframes fx-lantern-rise{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}12%{opacity:.65}100%{transform:translate3d(var(--drift),-115vh,0) rotate(10deg);opacity:0}}
+.fx-meteor>i{top:12%;width:96px;height:2px;border-radius:100%;background:linear-gradient(90deg,transparent,#d4edff,#fff);animation-name:fx-meteor-flight;animation-duration:calc(9s*var(--fx-speed) + var(--i)*1s)}
+@keyframes fx-meteor-flight{0%,74%{transform:translate3d(-28vw,-25vh,0) rotate(27deg);opacity:0}77%{opacity:.85}89%,100%{transform:translate3d(30vw,14vh,0) rotate(27deg);opacity:0}}
+.fx-burst{position:absolute;left:var(--bx);top:var(--by);width:1px;height:1px;animation:fx-burst calc(9s*var(--fx-speed)) var(--bd) infinite}
+.fx-burst i{position:absolute;left:0;top:0;width:3px;height:3px;background:var(--tone);border-radius:50%;box-shadow:0 0 10px var(--tone);transform:rotate(var(--angle)) translateX(28px)}
+.fx-burst i:nth-child(3n){width:2px;height:2px;transform:rotate(var(--angle)) translateX(42px)}
+@keyframes fx-burst{0%,65%{transform:scale(.08);opacity:0}69%{opacity:.6}85%{transform:scale(2.65);opacity:.32}95%,100%{transform:scale(3.1);opacity:0}}
+.fx-flyby{position:absolute;width:clamp(170px,32vw,380px);top:17%;left:0;animation:fx-sleigh-flight calc(32s*var(--fx-speed)) infinite linear}
+.fx-sleigh-art{width:100%;filter:drop-shadow(0 9px 12px #02050caa)}
+@keyframes fx-sleigh-flight{0%,60%{transform:translate3d(-110%,0,0);opacity:0}62%{opacity:.9}93%{transform:translate3d(105vw,-5vh,0);opacity:.9}96%,100%{transform:translate3d(115vw,-7vh,0);opacity:0}}
+.fx-asset{position:absolute;top:34%;width:min(var(--asset-size),35vw);left:0;animation:fx-asset-fly var(--asset-interval) infinite linear;opacity:.92}
+.fx-asset img{width:100%;max-height:170px;object-fit:contain}
+.fx-asset.fx-reverse{left:auto;right:0;animation-name:fx-asset-reverse}
+.fx-asset.fx-float{left:8%;animation-name:fx-asset-float}
+@keyframes fx-asset-fly{0%,60%{transform:translateX(-110%);opacity:0}64%{opacity:.92}96%,100%{transform:translateX(110vw);opacity:0}}
+@keyframes fx-asset-reverse{0%,60%{transform:translateX(110%);opacity:0}64%{opacity:.92}96%,100%{transform:translateX(-110vw);opacity:0}}
+@keyframes fx-asset-float{0%,50%{transform:translateY(10px);opacity:0}58%,90%{transform:translateY(-20px);opacity:.92}100%{transform:translateY(10px);opacity:0}}
+.fx-greeting{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.75rem 0;color:var(--fx-accent,#a9d8ff);max-width:100%;overflow-wrap:anywhere}
+.fx-greeting span{letter-spacing:.06em;font-size:clamp(.85rem,2vw,1.05rem);font-weight:600}
+.fx-greeting button{color:inherit;background:#07101a99;border:1px solid currentColor;border-radius:999px;padding:5px 10px;min-height:32px;font-size:11px;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.fx-layer,.fx-greeting button{display:none!important}}
+@media print{.fx-layer,.fx-greeting button{display:none!important}}
+
+.fx-asset.fx-position-top{top:16%}.fx-asset.fx-position-middle{top:42%}.fx-asset.fx-position-bottom{top:73%}
+
+.fx-contained{container-type:size}
+.fx-contained .fx-snow>i{animation-name:fx-preview-snow}
+.fx-contained .fx-petals>i{animation-name:fx-preview-petals}
+.fx-contained .fx-lanterns>i{animation-name:fx-preview-lantern}
+.fx-contained .fx-flyby{animation-name:fx-preview-sleigh}
+.fx-contained .fx-asset.fx-fly{animation-name:fx-preview-asset}
+.fx-contained .fx-asset.fx-reverse{animation-name:fx-preview-reverse}
+@keyframes fx-preview-snow{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112cqh,0);opacity:0}}
+@keyframes fx-preview-petals{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112cqh,0) rotate(450deg);opacity:0}}
+@keyframes fx-preview-lantern{0%{transform:translateY(0);opacity:0}10%{opacity:.7}100%{transform:translateY(calc(-115cqh - 80px));opacity:0}}
+@keyframes fx-preview-sleigh{0%,60%{transform:translateX(-110%);opacity:0}62%{opacity:.9}96%,100%{transform:translateX(110cqw);opacity:0}}
+@keyframes fx-preview-asset{0%,60%{transform:translateX(-110%);opacity:0}64%{opacity:.9}96%,100%{transform:translateX(110cqw);opacity:0}}
+@keyframes fx-preview-reverse{0%,60%{transform:translateX(110%);opacity:0}64%{opacity:.9}96%,100%{transform:translateX(-110cqw);opacity:0}}
+
+/* Camera-inspired seasonal overlays: 2D optical glow, no plastic 3D surfaces. */
+.fx-real-fireworks{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.86}
+.fx-bokeh>i{top:8%;width:calc(var(--size)*6);height:calc(var(--size)*6);border-radius:50%;background:radial-gradient(circle,#fff4c140 0%,var(--fx-accent) 6%,#ffc98635 28%,transparent 70%);filter:blur(4px);animation-name:fx-bokeh-glow;animation-duration:calc(9s*var(--fx-speed) + var(--i)*1s);opacity:.45}
+@keyframes fx-bokeh-glow{0%,100%{transform:translate3d(-10px,0,0) scale(.7);opacity:.08}48%{transform:translate3d(var(--drift),22vh,0) scale(1.1);opacity:.48}}
+.fx-oil-lamps{position:absolute;inset:0}
+.fx-oil-lamps>i{position:absolute;left:var(--lamp-x);bottom:5%;width:70px;height:36px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ffc96a38,transparent 70%);opacity:.62;animation:fx-lamp-light 5s var(--lamp-delay) ease-in-out infinite}
+.fx-oil-lamps>i:before{content:'';position:absolute;left:26px;top:18px;width:20px;height:7px;border-radius:50%;background:linear-gradient(#925233,#40231c);box-shadow:0 1px 4px #09090c}
+.fx-oil-lamps>i>span{position:absolute;left:33px;top:2px;width:7px;height:18px;border-radius:70% 20% 60% 40%;transform:rotate(8deg);background:linear-gradient(0deg,#fe7f29,#ffd281 45%,#fff8db 80%,transparent);box-shadow:0 0 7px #ffb751,0 0 22px #f9a455aa;transform-origin:bottom;animation:fx-flame-sway 2.8s var(--lamp-delay) ease-in-out infinite}
+@keyframes fx-lamp-light{0%,100%{opacity:.48}55%{opacity:.78}}
+@keyframes fx-flame-sway{0%,100%{transform:rotate(-4deg) scaleY(.94)}50%{transform:rotate(10deg) scaleY(1.06)}}
+.fx-moonlight{position:absolute;right:9%;top:13%;width:clamp(38px,6vw,85px);aspect-ratio:1;background:radial-gradient(circle,#daebff1a,transparent 70%);opacity:.65}
+.fx-moonlight>span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:-8px 4px 0 -1px #e0efff;filter:drop-shadow(-5px 0 11px #d6edff85);transform:rotate(-12deg)}
+.fx-heritage-lights{position:absolute;inset:0}
+.fx-heritage-lights>i{position:absolute;width:55%;height:33%;top:4%;right:0;background:radial-gradient(ellipse,#b6882d29,transparent 66%);animation:fx-heritage-drift 12s ease-in-out infinite alternate}
+.fx-heritage-lights>i:nth-child(2){right:12%;top:31%;background:radial-gradient(ellipse,#7b253527,transparent 65%);animation-delay:-4s}
+.fx-heritage-lights>i:nth-child(3){right:0;top:65%;background:radial-gradient(ellipse,#26765b20,transparent 65%);animation-delay:-7s}
+@keyframes fx-heritage-drift{from{transform:translateX(2%) scale(.95);opacity:.35}to{transform:translateX(-5%) scale(1.1);opacity:.8}}
+/* Distant paper koodu lighting rather than a shiny 3-D lantern. */
+.fx-lanterns>i{width:31px;height:37px;border-radius:0;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:radial-gradient(ellipse,#fff9e7 5%,var(--fx-accent) 27%,#b47d45 86%);filter:drop-shadow(0 0 9px #ffdc97a0);box-shadow:none;border:1px solid #fff1c9;opacity:.65}
+.fx-lanterns>i:before{inset:1px 8px;border-inline:1px solid #76563578;border-radius:0;transform:skew(-6deg)}
+.fx-lanterns>i:after{bottom:0;left:30%;right:30%;height:2px;background:#794b2c}
+.fx-sleigh-art{filter:brightness(.6) saturate(.62) drop-shadow(0 0 9px #f9d3a055);opacity:.88}
+
+.fx-character{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fx-character-trail{position:absolute;width:100%;height:100%;overflow:visible;inset:0}
+.fx-character-trail path{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.fx-character-glow{filter:blur(3px);stroke-opacity:.35}
+.fx-character-line{stroke-opacity:.67;filter:drop-shadow(0 0 4px currentColor)}
+.fx-character-sprite{position:absolute;left:0;top:0;max-width:none;max-height:38%;height:auto;object-fit:contain;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 10px 14px #0008)}
+.fx-contained .fx-character-sprite{max-height:46%}
+
+/* Keep all primary hero content above temporary cinematic effects. */
+.site.season-active .hero-copy{z-index:13}

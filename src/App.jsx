@@ -1,4 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import {usePublishedSeasons} from './services/seasonSettings.js'
+import {useActiveSeason} from './seasons/useActiveSeason.js'
+import {EffectCanvas,SeasonGreeting} from './seasons/SeasonEffects.jsx'
 import CosmicSignal from './components/CosmicSignal'
 import Environment from './scene/Horizon'
 import Navbar from './components/Navbar'
@@ -21,6 +24,8 @@ function isBackForwardNavigation() {
 }
 
 export default function App() {
+  const season=useActiveSeason(usePublishedSeasons())
+  const [pauseEffects,setPauseEffects]=useState(false)
   const [project, setProject] = useState(null)
   const [cv, setCV] = useState(false)
   const [intro, setIntro] = useState(
@@ -94,11 +99,11 @@ export default function App() {
 
   return (
     <>
-      <div className={'site no-print' + (intro ? ' entering' : '')} inert={!!project || cv}>
+      <div className={'site no-print' + (intro ? ' entering' : '') + (season ? ' season-active' : '')} inert={!!project || cv}>
         <Environment />
         <Navbar />
         <main>
-          <Hero onOpenCV={openCV} />
+          <Hero onOpenCV={openCV} seasonalGreeting={<SeasonGreeting season={season} paused={pauseEffects} onToggle={()=>setPauseEffects(v=>!v)}/>}/>
           <About />
           <Skills />
           <Experience />
@@ -107,6 +112,7 @@ export default function App() {
           <Contact />
         </main>
         <Footer onNavigate={handleNavigate} onOpenCV={openCV} />
+        <EffectCanvas season={season} fixed paused={pauseEffects||intro||!!project||cv}/>
         <CosmicSignal suspended={intro||!!project||cv} />
         {intro && (
           <button type="button" className="skip" onClick={() => setIntro(false)}>

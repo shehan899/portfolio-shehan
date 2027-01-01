@@ -1,0 +1,50 @@
+import {useEffect,useRef} from 'react'
+import {flightPath} from './flightPaths.js'
+
+export default function CharacterFlyby({src,route='fly',interval=34,travel=11,trail=true,accent='#F2C678',position='middle',size=300,compact=false,speed=1,mirror=true,preview=false}){
+ const holder=useRef(null),sprite=useRef(null),svg=useRef(null),path=useRef(null),glow=useRef(null)
+ useEffect(()=>{
+  const box=holder.current,img=sprite.current,line=path.current,halo=glow.current,vector=svg.current
+  if(!box||!img||!line||!halo||!vector)return
+  let raf=0,previous=0,start=0,length=1,w=1,h=1
+  const duration=Math.min(interval-1,travel*speed)*1000,period=Math.max(interval*1000,duration+2000)
+  function resize(){
+   const bounds=box.getBoundingClientRect();w=Math.max(1,bounds.width);h=Math.max(1,bounds.height)
+   const width=Math.min(size,compact?w*.43:w*.28)
+   img.style.width=width+'px'
+   const d=flightPath(route,w,h,position,width)
+   vector.setAttribute('viewBox',`0 0 ${w} ${h}`)
+   line.setAttribute('d',d);halo.setAttribute('d',d)
+   length=line.getTotalLength()||1
+   for(const elem of [line,halo]){elem.style.strokeDasharray=String(length);elem.style.strokeDashoffset=String(length)}
+  }
+  resize();const observer=new ResizeObserver(resize);observer.observe(box)
+  const animate=t=>{
+   raf=requestAnimationFrame(animate)
+   if(!start)start=t
+   if(t-previous<32)return
+   previous=t
+   const elapsed=(t-start)%period
+   // Let the hero load and keep the effect visible only for its short flyby.
+   const delay=preview?300:1250
+   const time=elapsed-delay
+   const p=Math.max(0,Math.min(1,time/duration))
+   const position=line.getPointAtLength(length*p)
+   const ahead=line.getPointAtLength(Math.min(length,length*p+5)),behind=line.getPointAtLength(Math.max(0,length*p-5))
+   const facing=mirror&&ahead.x<behind.x?-1:1
+   const tilt=Math.max(-12,Math.min(12,(ahead.y-behind.y)*.45))
+   const depth=1+Math.sin(p*Math.PI)*.12
+   const alpha=time<0||time>duration?0:Math.min(1,time/400,(duration-time)/450)*.94
+   img.style.transform=`translate3d(${position.x}px,${position.y}px,0) translate(-50%,-50%) rotate(${tilt}deg) scale(${depth*facing},${depth})`
+   img.style.opacity=String(Math.max(0,alpha))
+   const fade=time<0?0:time<=duration?1:Math.max(0,1-(time-duration)/1800)
+   for(const elem of [line,halo]){elem.style.strokeDashoffset=String(length*(1-p));elem.style.opacity=String(trail?fade:0)}
+  }
+  raf=requestAnimationFrame(animate)
+  return()=>{cancelAnimationFrame(raf);observer.disconnect()}
+ },[route,interval,travel,trail,position,size,compact,speed,mirror,preview])
+ return <div className="fx-character" ref={holder}>
+  <svg ref={svg} className="fx-character-trail" aria-hidden="true"><path ref={glow} stroke={accent} strokeWidth="5" className="fx-character-glow"/><path ref={path} stroke={accent} strokeWidth="1.6" className="fx-character-line"/></svg>
+  <img ref={sprite} src={src} className="fx-character-sprite" alt="" decoding="async"/>
+ </div>
+}

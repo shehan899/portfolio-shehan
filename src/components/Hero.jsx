@@ -4,7 +4,7 @@ import { ArrowUpRight, Download, ArrowDown, Zap } from 'lucide-react'
 import { usePortfolio } from '../data/portfolioContext.js'
 import { handleSectionLinkClick } from '../utils/navigation'
 
-function Hero({ onOpenCV }) {
+function Hero({ onOpenCV,seasonalGreeting }) {
   const {personalInfo:info,educationAndCertifications}=usePortfolio()
   const section = useRef(null)
   const telescope = useRef(null)
@@ -44,6 +44,7 @@ function Hero({ onOpenCV }) {
       />
       <div className="wrap hero-copy">
         <div className="availability">{info.availability}</div>
+        {seasonalGreeting}
         <h1>
           {info.brandName.split(" ").slice(0,-1).join(" ")}
           <br />

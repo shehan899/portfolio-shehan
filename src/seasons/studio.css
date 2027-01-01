@@ -1,0 +1,30 @@
+.fx-studio{min-height:100dvh;background:radial-gradient(ellipse at 78% 0,#21384955,transparent 44%),#080d15;color:#eaf1f6;overflow-x:clip}
+.fx-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(14px,4vw,54px);border-bottom:1px solid #2a3c4c;background:#0c131deb;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.fx-top-actions,.fx-preview-actions,.fx-extend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fx-workspace{max-width:1400px;margin:0 auto;padding:24px clamp(12px,4vw,40px) 70px;min-width:0}
+.fx-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:20px;align-items:center;border:1px solid #344e62;background:linear-gradient(115deg,#101a27,#162d3e99),url('/orbit/sky.webp') center/cover;border-radius:20px;padding:clamp(22px,4vw,45px);margin-bottom:24px}
+.fx-intro h1{font-family:Instrument,Georgia,serif;font-size:clamp(44px,5.5vw,77px);font-weight:400;line-height:.95;letter-spacing:-.04em;margin:16px 0}
+.fx-intro p{max-width:580px;line-height:1.7;color:#b6c9d7;font-size:14px}
+.fx-live{display:flex;flex-direction:column;gap:12px;border:1px solid #3a5166;border-radius:13px;padding:20px;background:#0e1724b8;min-width:0;overflow-wrap:anywhere}
+.fx-live strong{font-size:25px}.fx-live span{color:#90e2ca}.fx-live small{color:#9eb7cb}
+.fx-section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}.fx-section-title h3{font-size:18px;margin:0}.fx-section-title p{margin:4px 0 14px}.fx-section-title .ad-pill{white-space:nowrap}
+.fx-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fx-preset{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;text-align:left;border:1px solid #324657;border-radius:12px;background:linear-gradient(130deg,#192b3e,#101923);padding:18px;color:#e5eef5;overflow-wrap:anywhere}
+.fx-preset>span{font-size:33px;color:var(--preset-accent);text-shadow:0 0 20px var(--preset-accent)}.fx-preset:hover{border-color:var(--preset-accent)}.fx-preset small{display:flex;align-items:center;gap:4px;color:#9fdcf5}
+.fx-columns{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.65fr);gap:18px;align-items:start}.fx-schedules,.fx-editor{min-width:0}
+.fx-schedule-row{display:flex;gap:5px;align-items:center;border:1px solid #2b4051;border-radius:10px;background:#0d1620;margin:9px 0;padding:8px;min-width:0}
+.fx-schedule-select{flex:1;min-width:0;background:none;border:0;text-align:left;display:grid;gap:6px;padding:5px;color:inherit;overflow-wrap:anywhere}.fx-schedule-select small{display:flex;align-items:center;gap:5px;font-size:11px;color:#a5b9cb;flex-wrap:wrap}.fx-schedule-select span{font-size:11px;color:#97e9cd}.fx-schedule-tools{display:flex;flex-direction:column;gap:4px}
+.fx-selected{border-color:#85d7ef!important;background:#142c3a!important}
+.fx-preview{height:clamp(190px,25vw,260px);border-radius:14px;overflow:hidden;position:relative;isolation:isolate;background:linear-gradient(100deg,#080e1bb0,#07142830),url('/orbit/sky.webp') center/cover;border:1px solid #3a5367}
+.fx-preview-text{position:relative;z-index:2;padding:24px;max-width:100%;pointer-events:none}.fx-preview-text>span{font-size:10px;letter-spacing:.17em;color:#b2d8ee}.fx-preview-text h3{font-family:Instrument,Georgia,serif;font-weight:400;font-size:clamp(28px,4vw,42px);margin:12px 0}
+.fx-preview .fx-snow>i,.fx-preview .fx-petals>i{animation-duration:7s}
+.fx-preview .fx-flyby{animation-duration:12s;animation-delay:-7s;width:220px}
+.fx-preview .fx-burst{animation-delay:calc(var(--bd) - 6s)}
+.fx-preview-actions{margin:12px 0 22px}
+.fx-divider{border-top:1px solid #2d3f4f;margin:22px 0}
+.fx-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fx-effect-card{display:flex;align-items:center;gap:10px;min-width:0;border:1px solid #304456;border-radius:10px;padding:12px;background:#0d1724;color:#e2eef7;text-align:left;overflow-wrap:anywhere}
+.fx-effect-card>div{min-width:0;flex:1}.fx-effect-card strong{display:block;font-size:13px}.fx-effect-card small{display:block;color:#94a9bb;line-height:1.5;font-size:11px;margin-top:5px}.fx-art{font-size:24px;flex-shrink:0;color:#b6dcf3}.fx-art-fireworks,.fx-art-lanterns,.fx-art-petals{color:#f5cb87}.fx-check{font-size:19px;color:#9ae3eb}
+.fx-settings{margin-top:18px}.fx-extend{color:#a6bdce;font-size:13px}.fx-custom-preview{max-width:160px;height:auto;max-height:120px;object-fit:contain}.fx-bottom{margin-top:8px}.fx-login h1{line-height:1.08}
+@media(max-width:850px){.fx-columns{grid-template-columns:minmax(0,1fr)}.fx-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:530px){.fx-top{position:static;flex-wrap:wrap}.fx-top-actions{width:100%}.fx-top-actions .ad-secondary{font-size:11px;padding:8px}.fx-intro{grid-template-columns:minmax(0,1fr)}.fx-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-preset{padding:13px}.fx-library{grid-template-columns:minmax(0,1fr)}.fx-workspace{padding-top:14px}.fx-section-title{flex-wrap:wrap}.fx-effect-card{min-height:65px}.fx-preview-text{padding:17px}}

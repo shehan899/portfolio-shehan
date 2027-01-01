@@ -1,3 +1,4 @@
+import {normalizeSeasons} from './seasonalModel.js'
 import * as baseline from './portfolioData.js'
 import {isSafeEmail,hasUnsafeHeaderChars} from './securityValidation.js'
 
@@ -34,12 +35,13 @@ export const contentSchema = object({
   experienceData:list(job,'Experience'),
   projectsData:list(project,'Projects'),
   educationAndCertifications:extensible({education:list(extensible({degree:str('Qualification'),institution:str('Institution'),period:str('Dates'),details:long('Details')}),'Education'),certifications:list(cert,'Courses & certifications'),achievements:list(extensible({title:str('Title'),organization:str('Organization'),description:long('Description'),image:photo('Evidence photo'),credentialUrl:link('Evidence URL')}),'Achievements'),stats:list(object({value:str('Value'),label:str('Label'),suffix:str('Suffix')}),'Stats',12)},'Education & achievements'),
+  seasonalSettings:field('seasons','Seasonal schedules'),
   seo:object({title:str('Search title'),description:long('Search description'),image:photo('Social link preview image')},'SEO')
 })
 
 export function defaultValue(def) {
   if (def.type==='object') return Object.fromEntries(Object.entries(def.fields).map(([k,v])=>[k,defaultValue(v)]))
-  if (def.type==='list'||def.type==='custom') return []
+  if (def.type==='list'||def.type==='custom'||def.type==='seasons') return []
   if (def.type==='number') return 0
   if (def.type==='boolean') return false
   return ''
@@ -80,6 +82,7 @@ export function internationalNumber(value){
 function normalize(def,value,path,strict,errors){
   // Older snapshots omit this field. An explicitly saved empty string must stay empty.
   if(value===undefined && def.missingValue!==undefined)return def.missingValue
+  if(def.type==='seasons'){const result=normalizeSeasons(value);errors.push(...result.errors);return result.data}
   if(value===undefined && (!strict||def.type==='custom')) return defaultValue(def)
   if(def.type==='custom'){
     if(!Array.isArray(value)||value.length>def.max){errors.push(path+' must have at most '+def.max+' custom fields');return []}

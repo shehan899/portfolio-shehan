@@ -1,4 +1,7 @@
 import {CustomFields,CustomSocialLinks} from '../components/CustomFields.jsx'
+import {usePublishedSeasons} from '../services/seasonSettings.js'
+import {useActiveSeason} from '../seasons/useActiveSeason.js'
+import {SeasonGreeting} from '../seasons/SeasonEffects.jsx'
 import {useState} from 'react'
 import {ArrowUpRight, ArrowLeft, Download, Mail, Phone, MapPin, Briefcase, MessageCircle, Code2, UserRound, Sparkles} from 'lucide-react'
 import {usePortfolio} from '../data/portfolioContext.js'
@@ -19,6 +22,7 @@ function Section({id,kicker,title,children}) {
 }
 export default function QuickPortfolio(){
   const {personalInfo:info,aboutData,experienceData,projectsData,skillsData,educationAndCertifications:ed}=usePortfolio()
+  const season=useActiveSeason(usePublishedSeasons())
   const phone=internationalNumber(info.phone), whatsapp=internationalNumber(info.whatsapp)
   const [draft]=useState(()=>initialContent().preview)
   const home='../'+(draft?'?adminPreview=1':'')
@@ -39,7 +43,7 @@ export default function QuickPortfolio(){
       {draft?<div className="q-draft">Draft preview · Changes are not public</div>:isDraft()&&<div className="q-draft">Draft unavailable · Showing the public portfolio</div>}
       <section className="q-hero" aria-label="Profile">
         <div className="q-hero-copy"><div className="q-available"><span/>{info.availability}</div>
-          <h1>{info.brandName}</h1><p className="q-role">{info.role}</p>{info.secondaryRole&&<p className="q-role-secondary">{info.secondaryRole}</p>}
+          <SeasonGreeting season={season}/><h1>{info.brandName}</h1><p className="q-role">{info.role}</p>{info.secondaryRole&&<p className="q-role-secondary">{info.secondaryRole}</p>}
           <p className="q-summary">{info.heroSummary}</p>
           <div className="q-facts">{info.currentEmployment.company&&<span><Briefcase size={16}/>{info.currentEmployment.company}</span>}{info.location&&<span><MapPin size={16}/>{info.location}</span>}</div>
           <div className="q-actions"><a className="q-primary" href="#projects">View projects <ArrowUpRight size={17}/></a>

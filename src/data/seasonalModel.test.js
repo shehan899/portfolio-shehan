@@ -1,0 +1,66 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {makeSeason,normalizeSeasons,activeSeason,scheduledSeason,seasonTime,sriLankaInput,isSeasonPaused,seasonStatus,PRESETS} from './seasonalModel.js'
+import {defaultContent,validateContent} from './contentModel.js'
+const start=Date.parse('2027-01-01T00:00:00+05:30')
+const sample=()=>makeSeason(PRESETS[0],start,'new-year')
+test('Sri Lanka schedules have timezone-independent inclusive start and exclusive end',()=>{
+ const s=sample()
+ assert.equal(s.start,'2027-01-01T00:00')
+ assert.equal(seasonTime(s.start),start)
+ assert.equal(activeSeason([s],start-1),null)
+ assert.equal(activeSeason([s],start),s)
+ assert.equal(activeSeason([s],start+86400000),null)
+ assert.ok(Number.isNaN(seasonTime('2027-02-30T00:00')))
+ assert.ok(Number.isNaN(seasonTime('2027-01-01T25:00')))
+})
+test('priority, temporary pause, suspend to end and resume do not delete the schedule',()=>{
+ const s=sample(),second={...sample(),id:'second'}
+ assert.equal(activeSeason([s,second],start),s)
+ s.pausedUntil=sriLankaInput(start+3600000)
+ assert.equal(scheduledSeason([s,second],start),s)
+ assert.equal(activeSeason([s,second],start),null)
+ assert.ok(isSeasonPaused(s,start))
+ assert.equal(seasonStatus(s,start),'Paused')
+ assert.equal(activeSeason([s,second],start+3600000),s)
+ s.pausedUntil=s.end
+ assert.equal(activeSeason([s,second],start+60000),null)
+ s.pausedUntil=''
+ assert.equal(activeSeason([s,second],start+60000),s)
+ s.enabled=false
+ assert.equal(activeSeason([s,second],start),second)
+})
+test('all free presets and custom WebP options validate, round trip and extend end date',()=>{
+ const records=PRESETS.map((p,i)=>makeSeason(p,start,'season-'+i))
+ records[0].assetUrl='https://project.supabase.co/storage/v1/object/public/portfolio-media/uploads/11111111-1111-4111-8111-111111111111.webp'
+ records[0].assetPosition='bottom'
+ records[0].end=sriLankaInput(seasonTime(records[0].end)+7*86400000)
+ assert.deepEqual(normalizeSeasons(records),{data:records,errors:[]})
+ assert.deepEqual(validateContent({...defaultContent,seasonalSettings:records},{stored:true}).data.seasonalSettings,records)
+})
+test('old portfolio saves and public snapshots without seasonal fields are compatible',()=>{
+ const legacy=structuredClone(defaultContent);delete legacy.seasonalSettings
+ assert.deepEqual(validateContent(legacy,{stored:true}),{data:defaultContent,errors:[]})
+})
+test('reject invalid effects, dates, unsafe assets, injected colours, oversized and duplicate schedules',()=>{
+ for(const change of [{effects:['script']},{effects:['snow','snow']},{effects:['snow','fireworks','lanterns','meteor']},{start:'tomorrow'},{end:'2026-01-01T00:00'},{assetUrl:'javascript:alert(1)'},{assetUrl:'https://example.org/animation.webp'},{accent:'red;opacity:0'},{assetSize:1000},{assetPosition:'fixed'},{assetInterval:1},{pausedUntil:'invalid'}]){
+  assert.ok(normalizeSeasons([{...sample(),...change}]).errors.length,JSON.stringify(change))
+ }
+ assert.ok(normalizeSeasons([sample(),sample()]).errors.length)
+ assert.ok(normalizeSeasons(Array.from({length:13},(_,i)=>({...sample(),id:String(i)}))).errors.length)
+ assert.ok(normalizeSeasons('bad').errors.length)
+})
+
+test('cinematic character paths, custom PNG and distinct timing controls validate',()=>{
+ const christmas=makeSeason(PRESETS.find(p=>p.name==='Christmas'),start,'christmas')
+ const halloween=makeSeason(PRESETS.find(p=>p.name==='Halloween'),start,'halloween')
+ assert.equal(christmas.characterRoute,'heart')
+ assert.ok(halloween.effects.includes('ghost'))
+ assert.ok(PRESETS[0].effects.includes('year2027'))
+ christmas.assetUrl='https://project.supabase.co/storage/v1/object/public/portfolio-media/uploads/11111111-1111-4111-8111-111111111111.png'
+ christmas.assetMotion='heart';christmas.assetTravel=12
+ assert.deepEqual(normalizeSeasons([christmas,halloween]).errors,[])
+ for(const v of [{characterRoute:'script'},{characterTravel:25},{characterInterval:5},{characterTrail:'true'},{assetMotion:'unknown'},{assetTravel:20}]){
+  assert.ok(normalizeSeasons([{...christmas,...v}]).errors.length)
+ }
+})

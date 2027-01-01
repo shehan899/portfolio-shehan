@@ -1,3 +1,4 @@
+import SeasonQuickControl from './SeasonQuickControl.jsx'
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowUpRight,LayoutDashboard,UserRound,Image,BriefcaseBusiness,GraduationCap,Code2,FolderKanban,History,Search,LogOut,Plus,Trash2,ChevronUp,ChevronDown,Save,Eye,CheckCircle2,Upload,Menu,X,ShieldCheck,Globe} from 'lucide-react'
 import {contentSchema,defaultContent,defaultValue,validateContent,safeLink} from '../data/contentModel'
@@ -175,6 +176,7 @@ export default function Admin(){
         {error&&<div className="ad-error" role="alert">{error}<button className="ad-icon" onClick={()=>setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
         {notice&&<div className="ad-notice" role="status"><CheckCircle2 size={18}/>{notice}<button className="ad-icon" onClick={()=>setNotice('')} aria-label="Dismiss notice"><X size={16}/></button></div>}
         {section==='overview'&&<>
+          {!demo&&<SeasonQuickControl/>}
           <section className="ad-welcome"><div><span className="ad-kicker">YOUR ORBIT, YOUR CONTROL</span><h2>Hello, {draft.personalInfo.brandName}.</h2><p>Keep your experience, skills and portfolio up to date. Review your drafts before making them public.</p><button className="ad-primary" onClick={()=>choose('personalInfo')}>Edit my profile <ArrowUpRight size={16}/></button></div>{draft.personalInfo.profileImage&&<img src={draft.personalInfo.profileImage.startsWith('./')?'../'+draft.personalInfo.profileImage.slice(2):draft.personalInfo.profileImage} alt="Profile preview"/>}</section>
           <div className="ad-stats">{stats.map(([label,count,key,Icon])=><button className="ad-stat" key={label} onClick={()=>choose(key)}><Icon size={23}/><strong>{count}</strong><span>{label}</span><ArrowUpRight className="ad-stat-arrow" size={16}/></button>)}</div>
           <div className="ad-panels"><section className="ad-panel"><h2>Quick actions</h2><p>Choose any section to update, add images or rearrange entries.</p><div className="ad-quick">{navigation.slice(1,7).map(([key,label,Icon])=><button key={key} onClick={()=>choose(key)}><Icon size={20}/>{label}<ArrowUpRight size={16}/></button>)}</div></section>

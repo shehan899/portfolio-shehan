@@ -195,3 +195,6 @@ body { inline-size: 100%; }
 .ad-custom{border-top:1px solid #2c3b49;padding-top:16px;margin-top:5px}
 .ad-custom-row{background:#0c141e}
 .ad-custom-row legend{max-width:90%;overflow-wrap:anywhere}
+
+.ad-season-control{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-color:#528293;background:linear-gradient(115deg,#122633,#111b29)}
+.ad-season-control .ad-kicker{display:flex;gap:6px;align-items:center}.ad-season-control p{margin-bottom:0}.ad-season-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}.ad-season-actions button{min-height:44px}

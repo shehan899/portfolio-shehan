@@ -47,6 +47,7 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/admin/index.html
+          test -s dist/seasons/index.html
           test -s dist/quick/index.html
           test "$(cat published/CNAME)" = shehankavinda.com
           for file in manifest.json robots.txt sitemap.xml; do
