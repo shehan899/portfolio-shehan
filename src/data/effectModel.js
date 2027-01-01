@@ -20,7 +20,7 @@ export function effectDefaults(season,id){
  // Translate the old global settings into each effect without requiring a DB migration.
  // The untouched old New Year defaults become a frequent fireworks show and an occasional 2027 reveal.
  const repeat=character?(custom?season.assetInterval:isYear&&season.characterInterval===34?120:season.characterInterval):fireworks?(newYear&&season.fireworkRepeat===24?15:season.fireworkRepeat):60
- const duration=character?(custom?season.assetTravel:isYear&&season.characterTravel===11?8:season.characterTravel):fireworks?Math.min(repeat,Math.ceil(season.fireworkCount*season.fireworkSpacing+4)):15
+ const duration=character?(custom?season.assetTravel:isYear&&season.characterTravel===11?8:id==='sleigh'&&season.characterTravel===11?14:season.characterTravel):fireworks?Math.min(repeat,Math.ceil(season.fireworkCount*season.fireworkSpacing+4)):15
  return {
   mode:character||fireworks?'timed':'continuous',repeat,duration,
   color:fireworks?season.fireworkColor:isYear?'#F6CE89':season.accent,intensity:season.intensity,speed:season.speed,opacity:100,scale:fireworks?season.fireworkScale:100,

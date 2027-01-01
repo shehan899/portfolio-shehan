@@ -13,7 +13,7 @@ test('dense moving snow trails remain in world space and expire after the sleigh
  const wake=createSleighWake({random:()=>.5,intensity:'high'})
  let particles=[]
  for(let i=0;i<90;i++)particles=wake.step(1/30,{...source,x:100+i*5})
- assert.ok(particles.length>450)
+ assert.ok(particles.length>1000)
  assert.ok(particles.length<=wakeProfile(false,'high').cap)
  assert.ok(particles.some(p=>p.x<300))
  for(let i=0;i<150;i++)particles=wake.step(1/30)
@@ -27,4 +27,11 @@ test('mobile density is bounded and user density choice changes emission',()=>{
  assert.ok(h.length>l.length)
  assert.ok(h.length<=wakeProfile(true,'high').cap)
  high.reset();assert.equal(high.step(.05).length,0)
+})
+
+test('grand wake can sustain thousands of tiny particles without exceeding the device budget',()=>{
+ const desktop=createSleighWake({intensity:'high',random:()=>.55})
+ let particles=[];for(let i=0;i<180;i++)particles=desktop.step(1/30,source)
+ assert.ok(particles.length>1800);assert.ok(particles.length<=wakeProfile(false,'high').cap)
+ assert.ok(particles.every(p=>p.size<2.5))
 })

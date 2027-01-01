@@ -94,3 +94,11 @@ test('sleigh snow wake defaults on for legacy records and stays independently cu
  assert.equal(resolveEffect(data.data[0],'snow').wakeEnabled,undefined)
  assert.ok(normalizeEffectSettings({sleigh:{wakeColor:'url(invalid)'}},s,s.effects).errors.length)
 })
+
+test('Santa uses a slower default crossing without overriding a custom travel duration',()=>{
+ const s=sample();s.effects=['sleigh']
+ assert.equal(resolveEffect(s,'sleigh').duration,14)
+ s.effectSettings.sleigh={duration:9,repeat:35}
+ assert.equal(resolveEffect(s,'sleigh').duration,9)
+ assert.deepEqual(normalizeSeasons([s]).errors,[])
+})
