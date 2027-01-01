@@ -369,3 +369,169 @@ html.connect-open {
     align-items: flex-start;
   }
 }
+
+/* Two modes in the existing draggable Galaxy dialog. No second launcher. */
+#connect [role="tabpanel"][hidden] { display: none !important; }
+#connect .connect-tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;background:#050d19;border:1px solid #a1c5ef30;border-radius:11px;margin:0 0 14px; }
+#connect .connect-tabs button { display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px;font-size:13px;font-weight:600;color:#c6d9ed;text-align:center;border-radius:8px;min-width:0; }
+#connect .connect-tabs button[aria-selected="true"] { background:#203a4d;color:#b8efff;box-shadow:inset 0 0 0 1px #8ed8f569; }
+#connect .connect-tabs button svg { flex:none; }
+#connect .connect-tabs button:focus-visible,#connect .portfolio-assistant button:focus-visible,#connect .portfolio-assistant input:focus-visible { outline:2px solid #9edeef;outline-offset:2px; }
+.portfolio-assistant { min-width:0; }
+.assistant-status { display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a6e5f7;font-size:13px;font-weight:650; }
+.assistant-status span { display:flex;align-items:center;gap:7px; }
+.assistant-status button { min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:8px;color:#b3c9de; }
+.assistant-status button:hover { background:#ffffff12; }
+.assistant-disclosure,.assistant-contact-intro { font-size:12px;color:#aebfd1;line-height:1.5;margin:0 0 12px; }
+.assistant-contact-intro { font-size:14px; }
+.assistant-log { min-width:0;max-height:min(310px,34dvh);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:4px 3px 8px 0;scrollbar-width:thin; }
+.assistant-message { max-width:95%;min-width:0;padding:10px 12px;border:1px solid #7eb9db35;border-radius:12px 12px 12px 4px;background:#152638;overflow-wrap:anywhere;align-self:flex-start; }
+.assistant-message.user { background:#9cdbee;color:#071724;border-color:#9cdbee;align-self:flex-end;border-radius:12px 12px 4px 12px; }
+.assistant-speaker { display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;color:#a3dcee; }
+.assistant-message.user .assistant-speaker { color:#264d60; }
+.assistant-message p { font-size:14px;line-height:1.5;white-space:pre-wrap;margin:0; }
+.assistant-action { min-height:44px;display:inline-flex;align-items:center;gap:5px;color:#9fe4fa;font-size:12px;font-weight:650;margin-top:5px;text-align:left; }
+.assistant-action:hover { text-decoration:underline; }
+.assistant-suggestions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0; }
+.assistant-suggestions button { display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:7px;font-size:12px;line-height:1.3;color:#cde5f6;border:1px solid #6989a44d;border-radius:8px;background:#0c1726;overflow-wrap:anywhere; }
+.assistant-suggestions button:hover { border-color:#9edeef; }
+.assistant-compose { display:flex;align-items:center;gap:8px;margin-top:10px; }
+#connect .assistant-compose input { min-width:0;width:100%;margin:0;height:46px;font-size:16px;color:#f4f9ff;background:#040c17;border:1px solid #7896b06b; }
+#connect .assistant-compose button { width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:9px;color:#071724;background:#9edeef; }
+#connect .assistant-compose button:disabled { opacity:.46;cursor:not-allowed; }
+#connect .assistant-compose input::placeholder { color:#a5b7cc; }
+#connect .connect-titlebar { z-index:1; }
+@media(max-width:360px){#connect{padding-inline:15px}#connect .connect-titlebar{margin-inline:-15px;padding-inline:15px}#connect .connect-titlebar h2{font-size:23px}#connect .connect-tabs button{font-size:12px;gap:4px}.assistant-suggestions{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:510px){.assistant-log{max-height:160px}.assistant-disclosure{font-size:11px}.assistant-status button{min-height:34px}}
+#connect .orbi-tab-icon,#connect .orbi-avatar,.assistant-speaker img{display:block;flex:none;object-fit:contain}
+#connect .orbi-avatar{border-radius:50%;filter:drop-shadow(0 0 6px #97e7fa40)}
+.assistant-speaker{display:flex;gap:5px;align-items:center}
+/* ORBI is a small optimized WebP; transform-only idle and response movement. */
+#connect .orbi-avatar{width:55px;height:55px;transform-origin:50% 83%;filter:none;flex:none}
+#connect[open] #assistant-panel:not([hidden]) .orbi-avatar{animation:orbi-reply .62s cubic-bezier(.2,.8,.3,1) both,orbi-idle 3.8s ease-in-out .62s infinite}
+@keyframes orbi-idle{0%,100%{transform:translateY(0) scale(1.02,.98)}50%{transform:translateY(-4px) scale(.98,1.03)}}
+@keyframes orbi-reply{0%{transform:scale(1.07,.9)}32%{transform:translateY(-9px) scale(.96,1.08)}62%{transform:translateY(1px) scale(1.1,.92)}100%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#connect[open] #assistant-panel:not([hidden]) .orbi-avatar{animation:none!important;transform:none!important}}
+
+/* ORBI's reactive personality lives inside the same compact dialog. */
+#connect .orbi-stage{position:relative;display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:7px;min-height:92px;padding:7px 7px 7px 3px;margin:0 0 10px;border:1px solid #88d9fa2b;border-radius:14px;background:radial-gradient(ellipse at 15% 60%,#26516c65,transparent 50%),linear-gradient(115deg,#12263a,#101a29);isolation:isolate}
+#connect .orbi-stage .orbi-mascot{position:relative;display:grid;place-items:center;width:74px;height:74px;border-radius:14px;touch-action:manipulation;cursor:pointer;overflow:visible}
+#connect .orbi-stage .orbi-mascot:hover{background:#9edff312}
+#connect .orbi-stage .orbi-avatar{position:relative;width:72px;height:72px;z-index:1;filter:drop-shadow(0 4px 6px #030d1d60);transform-origin:50% 83%;object-fit:contain}
+#connect .orbi-halo{position:absolute;width:63px;height:63px;background:radial-gradient(ellipse,#65c9f33c 0%,#6cc9f614 45%,transparent 73%);border-radius:50%;pointer-events:none}
+#connect .orbi-identity{min-width:0;display:grid;align-content:center;gap:3px;overflow-wrap:anywhere}
+#connect .orbi-identity strong{font-size:19px;line-height:1.1;letter-spacing:.09em;font-weight:750;color:#dbf7ff}
+#connect .orbi-identity small{font-size:11px;color:#b7cde1;line-height:1.3}
+#connect .orbi-identity .orbi-invite{font-size:10px;color:#8ce4fb;font-weight:600;line-height:1.2}
+#connect .orbi-controls{display:flex;align-items:center;flex-wrap:wrap;justify-content:end;gap:1px}
+#connect .orbi-controls button{width:44px;min-width:44px;height:44px;min-height:44px;border:1px solid #7faac933;border-radius:9px}
+#connect .orbi-controls button[aria-pressed="true"]{color:#a4edff;background:#20465b}
+#connect .orbi-sparkles{position:absolute;inset:6px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;color:#d6f8ff;z-index:2}
+#connect .orbi-sparkles svg:last-child{align-self:flex-end}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot .orbi-avatar{animation:orbi-greet .64s cubic-bezier(.18,.75,.25,1) both,orbi-idle 3.8s ease-in-out .64s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-reply .orbi-avatar{animation:orbi-reply .62s cubic-bezier(.2,.8,.3,1) both,orbi-idle 3.8s ease-in-out .62s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-hop .orbi-avatar{animation:orbi-hop .74s ease-out both,orbi-idle 3.8s ease-in-out .74s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-wiggle .orbi-avatar{animation:orbi-wiggle .7s ease-in-out both,orbi-idle 3.8s ease-in-out .7s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-orbit .orbi-avatar{animation:orbi-orbit .85s cubic-bezier(.2,.6,.4,1) both,orbi-idle 3.8s ease-in-out .85s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-squish .orbi-avatar{animation:orbi-squish .64s ease-in-out both,orbi-idle 3.8s ease-in-out .64s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-curious .orbi-avatar{animation:orbi-curious .8s ease-in-out both,orbi-idle 3.8s ease-in-out .8s infinite}
+#connect[open] #assistant-panel:not([hidden]) .orbi-sparkles{animation:orbi-spark .8s ease-out both}
+@keyframes orbi-greet{0%{transform:scale(.93)}33%{transform:translateY(-5px) rotate(-10deg) scale(1.04,1.09)}65%{transform:rotate(7deg)}100%{transform:none}}
+@keyframes orbi-hop{0%,100%{transform:none}20%{transform:scale(1.18,.83)}44%{transform:translateY(-12px) scale(.88,1.15)}68%{transform:scale(1.15,.85)}85%{transform:translateY(-3px) scale(.95,1.07)}}
+@keyframes orbi-wiggle{0%,100%{transform:none}20%{transform:rotate(-13deg) translateX(-3px)}40%{transform:rotate(13deg) translateX(3px)}60%{transform:rotate(-9deg)}80%{transform:rotate(6deg)}}
+@keyframes orbi-orbit{0%,100%{transform:none}24%{transform:translate(-5px,-7px) rotate(-14deg)}50%{transform:translate(0,-11px) rotate(8deg) scale(1.06)}74%{transform:translate(5px,-5px) rotate(15deg)}}
+@keyframes orbi-squish{0%,100%{transform:none}25%{transform:scale(1.24,.75)}50%{transform:scale(.89,1.14) translateY(-5px)}75%{transform:scale(1.11,.93)}}
+@keyframes orbi-curious{0%,100%{transform:none}35%,65%{transform:rotate(-12deg) translateY(-3px)}}
+@keyframes orbi-spark{0%,100%{opacity:0;transform:scale(.6)}30%{opacity:.9;transform:scale(1.05)}65%{opacity:.45;transform:scale(1.18)}}
+#connect .orbi-nudge{border:1px solid #9edff552;background:#142d40;padding:8px 10px;border-radius:11px;margin-bottom:8px;font-size:12px;color:#d4effa;min-width:0}
+#connect .orbi-nudge>div{display:flex;align-items:center;gap:7px;line-height:1.4}
+#connect .orbi-nudge>div span{flex:1;min-width:0;overflow-wrap:anywhere}
+#connect .orbi-nudge>div svg{flex:none;color:#a4ebff}
+#connect .orbi-nudge>div button{width:40px;min-width:40px;height:44px;display:grid;place-items:center}
+#connect .orbi-nudge-question{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;color:#a7edff;font-size:12px;text-align:center}
+@media(max-width:360px){#connect .orbi-stage{grid-template-columns:62px minmax(0,1fr) auto;gap:4px;padding:3px;min-height:80px}#connect .orbi-stage .orbi-mascot{width:62px;height:62px}#connect .orbi-stage .orbi-avatar{width:60px;height:60px}#connect .orbi-identity strong{font-size:17px}#connect .orbi-controls{max-width:44px}#connect .orbi-controls button{width:40px;min-width:40px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){#connect[open] #assistant-panel:not([hidden]) .orbi-mascot .orbi-avatar,#connect[open] #assistant-panel:not([hidden]) .orbi-sparkles{animation:none!important;transform:none!important}}
+
+/* The existing draggable launcher is now ORBI itself: a quiet site pet. */
+.signal.orbi-pet {gap:2px;--orbi-look-y:0deg;--orbi-look-x:0deg}
+.signal.orbi-pet .signal-device {width:90px;animation:orbi-pet-float 4.8s ease-in-out infinite;filter:none;isolation:isolate;display:block}
+.signal.orbi-pet .signal-device::after{display:none}
+.signal.orbi-pet .orbi-pet-shadow{display:block;position:absolute;inset:18% 9% 12%;background:radial-gradient(ellipse,#2f9deb36,transparent 70%);filter:blur(6px);pointer-events:none}
+.signal.orbi-pet .orbi-pet-look{display:block;perspective:220px;transform:rotateY(var(--orbi-look-y)) rotateX(var(--orbi-look-x));transition:transform .28s cubic-bezier(.22,1,.36,1);transform-origin:center}
+.signal.orbi-pet .orbi-pet-body{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 7px #05132c7d);animation:orbi-pet-curious 7s ease-in-out infinite;transform-origin:50% 78%;will-change:transform}
+.signal.orbi-pet .signal-chat{width:23px;height:23px;right:2px;bottom:4px}
+.signal.orbi-pet .signal-label{border-color:#85d7f267;color:#d5f5ff;font-weight:650;letter-spacing:.02em}
+.signal.orbi-pet:hover .orbi-pet-body,.signal.orbi-pet:focus-visible .orbi-pet-body{animation:orbi-pet-greet .65s ease-out both,orbi-pet-curious 7s ease-in-out .65s infinite}
+.signal.orbi-pet[data-browsing="up"] .orbi-pet-body{animation:orbi-pet-perk .65s ease-out both}
+.signal.orbi-pet[data-browsing="down"] .orbi-pet-body{animation:orbi-pet-perk-down .65s ease-out both}
+.signal.orbi-pet.dragging .signal-device,.signal.orbi-pet.dragging .orbi-pet-body{animation:none;transform:none}
+.signal.orbi-pet:active:not(.dragging) .orbi-pet-body{animation:none;transform:scale(1.1,.87)}
+@keyframes orbi-pet-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes orbi-pet-curious{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-6deg) scale(1.02,.99)}43%{transform:rotate(5deg) scale(.99,1.02)}72%{transform:rotate(-3deg)}}
+@keyframes orbi-pet-greet{0%,100%{transform:none}30%{transform:translateY(-7px) rotate(-9deg) scale(.96,1.07)}62%{transform:rotate(8deg) scale(1.05,.95)}}
+@keyframes orbi-pet-perk{0%,100%{transform:none}40%{transform:translateY(-5px) rotate(-7deg) scale(1,1.06)}}
+@keyframes orbi-pet-perk-down{0%,100%{transform:none}40%{transform:rotate(7deg) scale(1.06,.96)}}
+#connect .orbi-disclosure-row{display:flex;align-items:flex-start;gap:8px}
+#connect .orbi-disclosure-row .assistant-disclosure{flex:1;min-width:0}
+#connect .orbi-new-chat{min-height:44px;flex:none;white-space:nowrap;font-size:11px;color:#aee8f9;padding:3px 4px;text-decoration:underline;text-underline-offset:2px}
+#connect .connect-reset{font-size:12px;text-decoration:underline;padding:0 8px;width:auto;min-width:44px;border-radius:8px}
+@media(max-width:1100px){.signal.orbi-pet .signal-device{width:78px}}
+@media(max-width:700px){.signal.orbi-pet .signal-device{width:70px}}
+@media(max-height:510px){.signal.orbi-pet .signal-device{width:55px}}
+@media(max-width:360px){#connect .orbi-disclosure-row{flex-wrap:wrap;gap:0}#connect .orbi-new-chat{margin-left:auto;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.signal.orbi-pet .signal-device,.signal.orbi-pet .orbi-pet-body{animation:none!important;transform:none!important}.signal.orbi-pet .orbi-pet-look{transition:none;transform:none!important}}
+
+/* Original ORBI character poses: a single compact transparent 4 × 2 WebP atlas.
+   Grid: neutral, sit, wave, stride A / stride B, dance, jump, neutral. */
+.orbi-pose{position:relative;display:block;aspect-ratio:1;overflow:visible;isolation:isolate}
+.orbi-pose>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.orbi-poses-ready .orbi-pose>img{opacity:0}
+.orbi-poses-ready .orbi-pose::after{content:"";position:absolute;inset:0;background-image:url('/orbit/orbi-poses.webp');background-repeat:no-repeat;background-size:400% 200%;background-position:0% 0%;pointer-events:none}
+.signal.orbi-pet .orbi-pet-body{width:100%;height:auto;aspect-ratio:1;display:block}
+.orbi-poses-ready .signal.orbi-pet:not(.dragging) .orbi-pet-body::after{animation:orbi-pet-poses 16s steps(1,end) infinite}
+.signal.orbi-pet:not(.dragging) .orbi-pet-body{animation:orbi-pet-performance 16s ease-in-out infinite}
+.orbi-poses-ready .signal.orbi-pet:hover .orbi-pet-body::after,.orbi-poses-ready .signal.orbi-pet:focus-visible .orbi-pet-body::after{animation:none;background-position:66.6667% 0%}
+.orbi-poses-ready .signal.orbi-pet[data-browsing] .orbi-pet-body::after{animation:orbi-walk-frames .42s steps(1,end) 2}
+.orbi-poses-ready .signal.orbi-pet:active:not(.dragging) .orbi-pet-body::after{animation:none;background-position:66.6667% 100%}
+.orbi-poses-ready .signal.orbi-pet.dragging .orbi-pet-body::after{background-position:66.6667% 100%}
+@keyframes orbi-pet-poses{
+  0%,16%{background-position:0% 0%}
+  18%,38%{background-position:33.3333% 0%}
+  40%,43%{background-position:100% 0%}
+  46%{background-position:0% 100%}
+  49%{background-position:100% 0%}
+  52%{background-position:0% 100%}
+  55%{background-position:100% 0%}
+  58%{background-position:0% 100%}
+  60%,65%{background-position:0% 0%}
+  67%,77%{background-position:33.3333% 100%}
+  79%,84%{background-position:66.6667% 100%}
+  86%,94%{background-position:66.6667% 0%}
+  96%,100%{background-position:0% 0%}
+}
+@keyframes orbi-pet-performance{
+  0%,16%,18%,38%,40%,60%,65%,86%,94%,96%,100%{transform:none}
+  43%{transform:translateX(-7px) rotate(-3deg)}46%{transform:translateX(-4px) rotate(3deg)}
+  49%{transform:translateX(0) rotate(-3deg)}52%{transform:translateX(5px) rotate(3deg)}
+  55%{transform:translateX(7px) rotate(-3deg)}58%{transform:translateX(3px) rotate(2deg)}
+  67%{transform:rotate(-9deg)}70%{transform:rotate(9deg) translateY(-4px)}
+  73%{transform:rotate(-9deg)}76%{transform:rotate(9deg) translateY(-3px)}
+  79%,84%{transform:translateY(-9px) scale(1.02,1.04)}
+}
+@keyframes orbi-walk-frames{0%{background-position:100% 0%}50%,100%{background-position:0% 100%}}
+#connect .orbi-avatar.orbi-pose{flex:none;display:block;position:relative}
+#connect .orbi-avatar.orbi-pose>img{border-radius:0}
+.orbi-poses-ready #connect .orbi-mascot.mood-idle .orbi-pose::after{animation:orbi-panel-poses 12s steps(1,end) infinite}
+.orbi-poses-ready #connect .orbi-mascot.mood-greet .orbi-pose::after{background-position:66.6667% 0%}
+.orbi-poses-ready #connect .orbi-mascot.mood-hop .orbi-pose::after,.orbi-poses-ready #connect .orbi-mascot.mood-reply .orbi-pose::after{background-position:66.6667% 100%}
+.orbi-poses-ready #connect .orbi-mascot.mood-wiggle .orbi-pose::after{background-position:33.3333% 100%}
+.orbi-poses-ready #connect .orbi-mascot.mood-orbit .orbi-pose::after{animation:orbi-walk-frames .4s steps(1,end) 2}
+.orbi-poses-ready #connect .orbi-mascot.mood-squish .orbi-pose::after{background-position:33.3333% 0%}
+.orbi-poses-ready #connect .orbi-mascot.mood-curious .orbi-pose::after{background-position:0% 0%}
+#connect[open] #assistant-panel:not([hidden]) .orbi-mascot.mood-idle .orbi-avatar{animation:orbi-idle 3.8s ease-in-out infinite}
+@keyframes orbi-panel-poses{0%,30%{background-position:0% 0%}32%,64%{background-position:33.3333% 0%}66%,87%{background-position:66.6667% 0%}90%,100%{background-position:0% 0%}}
+.site.connect-open .signal.orbi-pet .signal-device,.site.connect-open .signal.orbi-pet .orbi-pet-body,.site.connect-open .signal.orbi-pet .orbi-pose::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.orbi-poses-ready .orbi-pose>img{opacity:1}.orbi-poses-ready .orbi-pose::after{display:none!important;animation:none!important}.signal.orbi-pet .orbi-pet-body{animation:none!important;transform:none!important}}
+#connect[open] #assistant-panel:not([hidden]) .orbi-nudge{transform-origin:top left;animation:orbi-question-pop .24s cubic-bezier(.25,.75,.3,1) both}
+@keyframes orbi-question-pop{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#connect[open] #assistant-panel:not([hidden]) .orbi-nudge{animation:none!important}}
