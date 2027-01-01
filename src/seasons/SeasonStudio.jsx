@@ -20,6 +20,11 @@ function Login({onLogin,onDemo,error,busy}){
   <a href="../">← Back to portfolio</a><a href="../admin/">Main portfolio admin</a>
  </div></main>
 }
+function RepeatInput({label,value,onChange,min=20}){
+ const [unit,setUnit]=useState(value%60===0?'minutes':'seconds')
+ const divisor=unit==='minutes'?60:1
+ return <label className="ad-field"><span>{label}</span><div className="fx-repeat"><input aria-label={label+' interval'} type="number" min={min/divisor} max={3600/divisor} step={unit==='minutes'?'any':'1'} value={Number((value/divisor).toFixed(3))} onChange={e=>onChange(Math.round(Number(e.target.value)*divisor))}/><select aria-label={label+' unit'} value={unit} onChange={e=>setUnit(e.target.value)}><option value="seconds">Seconds</option><option value="minutes">Minutes</option></select></div><small>Repeat every {Math.floor(value/60)}m {value%60}s</small></label>
+}
 function ScheduleEditor({season,onChange,onUpload,busy,demo}){
  const set=(key,value)=>onChange({...season,[key]:value,...(key==='end'&&season.pausedUntil===season.end?{pausedUntil:value}:{})})
  const toggle=id=>set('effects',season.effects.includes(id)?season.effects.filter(e=>e!==id):[...season.effects,id])
@@ -41,15 +46,22 @@ function ScheduleEditor({season,onChange,onUpload,busy,demo}){
   <label className="ad-field"><span>Intensity</span><select value={season.intensity} onChange={e=>set('intensity',e.target.value)}><option value="low">Low</option><option value="medium">Balanced</option><option value="high">High (desktop adapts)</option></select></label>
   <label className="ad-field"><span>Animation speed</span><select value={season.speed} onChange={e=>set('speed',e.target.value)}><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>
  </div>
+ {season.effects.includes('fireworks')&&<><div className="fx-divider"/><div className="fx-section-title"><div><h3>Firework choreography</h3><p>Customize each launch sequence and how often it repeats.</p></div></div><div className="ad-field-grid">
+ <RepeatInput label="Firework show repeat" value={season.fireworkRepeat} onChange={v=>set('fireworkRepeat',v)} min={15}/>
+ <label className="ad-field"><span>Rockets per show</span><input type="number" min="1" max="5" value={season.fireworkCount} onChange={e=>set('fireworkCount',Number(e.target.value))}/></label>
+ <label className="ad-field"><span>Launch separation (seconds)</span><input type="number" step="0.5" min="1" max="3" value={season.fireworkSpacing} onChange={e=>set('fireworkSpacing',Number(e.target.value))}/></label>
+ <label className="ad-field"><span>Burst size (%)</span><input type="number" min="70" max="160" value={season.fireworkScale} onChange={e=>set('fireworkScale',Number(e.target.value))}/></label>
+ <label className="ad-field"><span>Firework colour</span><input type="color" value={season.fireworkColor} onChange={e=>set('fireworkColor',e.target.value)}/></label>
+ </div></>}
  <div className="fx-divider"/>
  <div className="fx-section-title"><div><h3>Character choreography</h3><p>Choose a flight route for Santa, the ghost and the 2027 art.</p></div></div>
  <div className="ad-field-grid">
   <label className="ad-field"><span>Built-in flight path</span><select value={season.characterRoute} onChange={e=>set('characterRoute',e.target.value)}>{FLIGHT_ROUTES.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
   <label className="ad-field"><span>Flyby duration (seconds)</span><input type="number" min="5" max="18" value={season.characterTravel} onChange={e=>set('characterTravel',Number(e.target.value))}/></label>
-  <label className="ad-field"><span>Flyby repeat interval (seconds)</span><input type="number" min="20" max="120" value={season.characterInterval} onChange={e=>set('characterInterval',Number(e.target.value))}/></label>
+  <RepeatInput label="Character repeat" value={season.characterInterval} onChange={v=>set('characterInterval',v)} min={20}/>
   <label className="ad-field"><span>Character size (px)</span><input type="number" min="80" max="450" value={season.characterSize} onChange={e=>set('characterSize',Number(e.target.value))}/></label>
   <label className="ad-field"><span>Character vertical placement</span><select value={season.characterPosition} onChange={e=>set('characterPosition',e.target.value)}><option value="top">Upper screen</option><option value="middle">Middle screen</option><option value="bottom">Lower screen</option></select></label>
-  <label className="ad-check"><input type="checkbox" checked={season.characterTrail} onChange={e=>set('characterTrail',e.target.checked)}/> Luminous trail</label>
+  <label className="ad-check"><input type="checkbox" checked={season.characterTrail} onChange={e=>set('characterTrail',e.target.checked)}/> Luminous trail</label><label className="ad-field"><span>Light trail colour</span><input type="color" value={season.characterTrailColor} onChange={e=>set('characterTrailColor',e.target.value)}/></label>
  </div>
  <div className="fx-divider"/>
  <div className="fx-section-title"><div><h3>Custom animation</h3><p>Upload a transparent PNG, WebP or animated WebP (maximum 2 MB). No scripts or paid services.</p></div></div>
@@ -61,7 +73,7 @@ function ScheduleEditor({season,onChange,onUpload,busy,demo}){
   <label className="ad-field"><span>Vertical placement</span><select value={season.assetPosition} onChange={e=>set('assetPosition',e.target.value)}><option value="top">Upper screen</option><option value="middle">Middle screen</option><option value="bottom">Lower screen</option></select></label>
   <label className="ad-field"><span>Size (px)</span><input type="number" min="60" max="200" value={season.assetSize} onChange={e=>set('assetSize',Number(e.target.value))}/></label>
   <label className="ad-field"><span>Custom flight duration (seconds)</span><input type="number" min="3" max="12" value={season.assetTravel} onChange={e=>set('assetTravel',Number(e.target.value))}/></label>
-  <label className="ad-field"><span>Repeat interval (seconds)</span><input type="number" min="15" max="120" value={season.assetInterval} onChange={e=>set('assetInterval',Number(e.target.value))}/></label>
+  <RepeatInput label="Custom animation repeat" value={season.assetInterval} onChange={v=>set('assetInterval',v)} min={15}/>
  </div>
  </>
 }

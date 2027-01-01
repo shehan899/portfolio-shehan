@@ -82,3 +82,5 @@
 
 /* Keep all primary hero content above temporary cinematic effects. */
 .site.season-active .hero-copy{z-index:13}
+
+.fx-character-glow{filter:blur(5px);stroke-opacity:.58}.fx-character-line{stroke-opacity:.95;filter:drop-shadow(0 0 6px var(--trail-colour))}

@@ -64,3 +64,16 @@ test('cinematic character paths, custom PNG and distinct timing controls validat
   assert.ok(normalizeSeasons([{...christmas,...v}]).errors.length)
  }
 })
+
+test('neon trail and independent second/minute firework and character repeat timing round trip safely',()=>{
+ const s=sample()
+ assert.equal(s.characterTrailColor,'#FF3DA9')
+ const updated={...s,characterInterval:120,assetInterval:300,fireworkRepeat:60,fireworkCount:5,fireworkSpacing:1.5,fireworkScale:150,fireworkColor:'#FF66A9',characterTrailColor:'#FF0099'}
+ assert.deepEqual(normalizeSeasons([updated]),{data:[updated],errors:[]})
+ for(const change of [{characterTrailColor:'pink'},{fireworkColor:'url()'},{fireworkRepeat:0},{fireworkRepeat:3601},{fireworkCount:6},{fireworkSpacing:.1},{fireworkScale:200},{characterInterval:4000},{assetInterval:4000}]){
+  assert.ok(normalizeSeasons([{...updated,...change}]).errors.length)
+ }
+ const legacy=structuredClone(s)
+ for(const key of ['characterTrailColor','fireworkColor','fireworkRepeat','fireworkCount','fireworkSpacing','fireworkScale'])delete legacy[key]
+ assert.equal(normalizeSeasons([legacy]).errors.length,0)
+})

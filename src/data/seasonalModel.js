@@ -1,7 +1,7 @@
 // Seasonal schedules use Sri Lanka local time, independent of a visitor's timezone.
 export const MAX_SEASONS=12
 export const EFFECTS=[
- {id:'fireworks',name:'Celestial fireworks',description:'Soft golden and sapphire bursts'},
+ {id:'fireworks',name:'Celestial fireworks',description:'Layered rocket bursts with glowing trails'},
  {id:'snow',name:'Snowfall',description:'Slow, layered snow crystals'},
  {id:'sleigh',name:'Santa’s sleigh',description:'A silver and red illustrated sleigh flyby'},
  {id:'lanterns',name:'Vesak lanterns',description:'Warm floating paper lanterns'},
@@ -17,7 +17,7 @@ export const EFFECTS=[
 export const FLIGHT_ROUTES=[['fly','Left → Right'],['reverse','Right → Left'],['float','Gentle hover'],['wave','S-curve flyby'],['orbit','Full loop'],['heart','Draw a heart']]
 const routeIds=new Set(FLIGHT_ROUTES.map(([id])=>id))
 export const PRESETS=[
- {name:'New Year 2027',message:'Happy New Year 2027!',effects:['fireworks','meteor','year2027'],accent:'#F2C678',characterRoute:'heart'},
+ {name:'New Year 2027',message:'Happy New Year 2027!',effects:['fireworks','meteor','year2027'],accent:'#F2C678',characterRoute:'heart',characterTrailColor:'#FF3DA9',fireworkColor:'#FFC56B'},
  {name:'Christmas',message:'Merry Christmas!',effects:['snow','sleigh'],accent:'#BDEAFF',characterRoute:'heart'},
  {name:'Vesak',message:'Wishing you a peaceful Vesak',effects:['lanterns','meteor'],accent:'#F8C86E'},
  {name:'Sinhala & Tamil New Year',message:'Happy Sinhala & Tamil New Year!',effects:['petals','lanterns'],accent:'#FFB86B'},
@@ -41,7 +41,7 @@ export function seasonTime(value){
 }
 export const sriLankaInput=time=>new Date(time+330*60000).toISOString().slice(0,16)
 export function makeSeason(preset=PRESETS[0],now=Date.now(),id=globalThis.crypto.randomUUID()){
- return {id,name:preset.name,message:preset.message,effects:[...preset.effects],accent:preset.accent,start:sriLankaInput(now),end:sriLankaInput(now+86400000),enabled:true,intensity:'medium',speed:'normal',assetUrl:'',assetMotion:'fly',assetPosition:'middle',assetSize:110,assetInterval:45,assetTravel:8,characterRoute:preset.characterRoute||'fly',characterInterval:34,characterTravel:11,characterSize:300,characterPosition:'middle',characterTrail:true,pausedUntil:''}
+ return {id,name:preset.name,message:preset.message,effects:[...preset.effects],accent:preset.accent,start:sriLankaInput(now),end:sriLankaInput(now+86400000),enabled:true,intensity:'medium',speed:'normal',assetUrl:'',assetMotion:'fly',assetPosition:'middle',assetSize:110,assetInterval:45,assetTravel:8,characterRoute:preset.characterRoute||'fly',characterInterval:34,characterTravel:11,characterSize:300,characterPosition:'middle',characterTrail:true,characterTrailColor:preset.characterTrailColor||preset.accent,fireworkColor:preset.fireworkColor||preset.accent,fireworkRepeat:24,fireworkCount:4,fireworkSpacing:2,fireworkScale:130,pausedUntil:''}
 }
 export function normalizeSeasons(input){
  const errors=[]
@@ -67,15 +67,20 @@ export function normalizeSeasons(input){
   const assetUrl=typeof s?.assetUrl==='string'?s.assetUrl:''
   // Only our existing public Supabase WebP upload path; no arbitrary scripts, SVG or external hosts.
   if(assetUrl&&!/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/portfolio-media\/uploads\/[a-f0-9-]{36}\.(?:webp|png)$/i.test(assetUrl))errors.push(prefix+'custom animation must be an uploaded PNG or WebP')
-  if(!routeIds.has(s?.assetMotion)||!Number.isInteger(s?.assetSize)||s.assetSize<60||s.assetSize>200||!Number.isInteger(s?.assetInterval)||s.assetInterval<15||s.assetInterval>120)errors.push(prefix+'invalid custom animation settings')
+  if(!routeIds.has(s?.assetMotion)||!Number.isInteger(s?.assetSize)||s.assetSize<60||s.assetSize>200||!Number.isInteger(s?.assetInterval)||s.assetInterval<15||s.assetInterval>3600)errors.push(prefix+'invalid custom animation settings')
   const assetTravel=s?.assetTravel??8,characterRoute=s?.characterRoute??'fly',characterInterval=s?.characterInterval??34,characterTravel=s?.characterTravel??11,characterSize=s?.characterSize??300,characterPosition=s?.characterPosition??'middle',characterTrail=s?.characterTrail??true
   if(!Number.isInteger(assetTravel)||assetTravel<3||assetTravel>12)errors.push(prefix+'invalid custom travel duration')
-  if(!routeIds.has(characterRoute)||!Number.isInteger(characterInterval)||characterInterval<20||characterInterval>120||!Number.isInteger(characterTravel)||characterTravel<5||characterTravel>18||!Number.isInteger(characterSize)||characterSize<80||characterSize>450||!['top','middle','bottom'].includes(characterPosition)||typeof characterTrail!=='boolean')errors.push(prefix+'invalid character choreography')
+  if(!routeIds.has(characterRoute)||!Number.isInteger(characterInterval)||characterInterval<20||characterInterval>3600||!Number.isInteger(characterTravel)||characterTravel<5||characterTravel>18||!Number.isInteger(characterSize)||characterSize<80||characterSize>450||!['top','middle','bottom'].includes(characterPosition)||typeof characterTrail!=='boolean')errors.push(prefix+'invalid character choreography')
   const assetPosition=s?.assetPosition??'middle'
   if(!['top','middle','bottom'].includes(assetPosition))errors.push(prefix+'invalid animation position')
+  const characterTrailColor=s?.characterTrailColor??s?.accent??'#FF3DA9'
+  const fireworkColor=s?.fireworkColor??s?.accent??'#FFC56B'
+  const fireworkRepeat=s?.fireworkRepeat??24,fireworkCount=s?.fireworkCount??4,fireworkSpacing=s?.fireworkSpacing??2,fireworkScale=s?.fireworkScale??130
+  if(!/^#[0-9a-fA-F]{6}$/.test(characterTrailColor)||!/^#[0-9a-fA-F]{6}$/.test(fireworkColor))errors.push(prefix+'invalid trail or fireworks colour')
+  if(!Number.isInteger(fireworkRepeat)||fireworkRepeat<15||fireworkRepeat>3600||!Number.isInteger(fireworkCount)||fireworkCount<1||fireworkCount>5||!Number.isFinite(fireworkSpacing)||fireworkSpacing<1||fireworkSpacing>3||!Number.isInteger(fireworkScale)||fireworkScale<70||fireworkScale>160)errors.push(prefix+'invalid fireworks timing or size')
   const pausedUntil=s?.pausedUntil??''
   if(pausedUntil!==''&&!Number.isFinite(seasonTime(pausedUntil)))errors.push(prefix+'invalid pause time')
-  return {id,name,message,start,end,effects,enabled:s?.enabled,accent:s?.accent,intensity:s?.intensity,speed:s?.speed,assetUrl,assetMotion:s?.assetMotion,assetPosition,assetSize:s?.assetSize,assetInterval:s?.assetInterval,assetTravel,characterRoute,characterInterval,characterTravel,characterSize,characterPosition,characterTrail,pausedUntil}
+  return {id,name,message,start,end,effects,enabled:s?.enabled,accent:s?.accent,intensity:s?.intensity,speed:s?.speed,assetUrl,assetMotion:s?.assetMotion,assetPosition,assetSize:s?.assetSize,assetInterval:s?.assetInterval,assetTravel,characterRoute,characterInterval,characterTravel,characterSize,characterPosition,characterTrail,characterTrailColor,fireworkColor,fireworkRepeat,fireworkCount,fireworkSpacing,fireworkScale,pausedUntil}
  })
  return {data,errors}
 }

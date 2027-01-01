@@ -7,7 +7,7 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
   const box=holder.current,img=sprite.current,line=path.current,halo=glow.current,vector=svg.current
   if(!box||!img||!line||!halo||!vector)return
   let raf=0,previous=0,start=0,length=1,w=1,h=1
-  const duration=Math.min(interval-1,travel*speed)*1000,period=Math.max(interval*1000,duration+2000)
+  const duration=Math.min(interval-2,travel*speed)*1000,period=interval*1000
   function resize(){
    const bounds=box.getBoundingClientRect();w=Math.max(1,bounds.width);h=Math.max(1,bounds.height)
    const width=Math.min(size,compact?w*.43:w*.28)
@@ -43,8 +43,8 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
   raf=requestAnimationFrame(animate)
   return()=>{cancelAnimationFrame(raf);observer.disconnect()}
  },[route,interval,travel,trail,position,size,compact,speed,mirror,preview])
- return <div className="fx-character" ref={holder}>
-  <svg ref={svg} className="fx-character-trail" aria-hidden="true"><path ref={glow} stroke={accent} strokeWidth="5" className="fx-character-glow"/><path ref={path} stroke={accent} strokeWidth="1.6" className="fx-character-line"/></svg>
+ return <div className="fx-character" ref={holder} style={{'--trail-colour':accent}}>
+  <svg ref={svg} className="fx-character-trail" aria-hidden="true"><path ref={glow} stroke={accent} strokeWidth="9" className="fx-character-glow"/><path ref={path} stroke={accent} strokeWidth="2.5" className="fx-character-line"/></svg>
   <img ref={sprite} src={src} className="fx-character-sprite" alt="" decoding="async"/>
  </div>
 }
