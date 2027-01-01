@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react'
 import {flightPath} from './flightPaths.js'
 
-export default function CharacterFlyby({src,route='fly',interval=34,travel=11,trail=true,accent='#F2C678',position='middle',size=300,compact=false,speed=1,mirror=true,preview=false}){
+export default function CharacterFlyby({src,route='fly',interval=34,travel=11,trail=false,accent='#F2C678',position='middle',size=300,compact=false,speed=1,mirror=true,preview=false}){
  const holder=useRef(null),sprite=useRef(null),svg=useRef(null),path=useRef(null),glow=useRef(null)
  useEffect(()=>{
   const box=holder.current,img=sprite.current,line=path.current,halo=glow.current,vector=svg.current
@@ -29,14 +29,29 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
    const delay=preview?300:1250
    const time=elapsed-delay
    const p=Math.max(0,Math.min(1,time/duration))
-   const position=line.getPointAtLength(length*p)
+   if(route==='reveal'){
+    // A slow, restrained dimensional reveal, not a traced flight path.
+    const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+    const appear=smooth(p/.24),fade=1-smooth((p-.74)/.26)
+    const opacity=time<0||time>duration?0:Math.min(appear,fade)*.98
+    const targetX=compact?w*.54:w*.77
+    const targetY=h*(position==='top'?.25:position==='bottom'?.73:compact?.64:.43)
+    const drift=Math.sin(p*Math.PI)*Math.min(14,h*.018)
+    const depth=.76+appear*.24+Math.sin(p*Math.PI)*.025
+    img.style.opacity=String(opacity)
+    img.style.transform=`translate3d(${targetX}px,${targetY-drift}px,0) translate(-50%,-50%) perspective(900px) rotateY(${(1-appear)*-10+Math.sin(p*Math.PI)*2}deg) scale(${depth})`
+    img.style.filter=`blur(${(1-appear)*3+(1-fade)*2}px) drop-shadow(0 0 18px #EDBF7540)`
+    for(const elem of [line,halo])elem.style.opacity='0'
+    return
+   }
+   const point=line.getPointAtLength(length*p)
    const ahead=line.getPointAtLength(Math.min(length,length*p+5)),behind=line.getPointAtLength(Math.max(0,length*p-5))
    const facing=mirror&&ahead.x<behind.x?-1:1
    const tilt=Math.max(-12,Math.min(12,(ahead.y-behind.y)*.45))
    const depth=1+Math.sin(p*Math.PI)*.12
    const alpha=time<0||time>duration?0:Math.min(1,time/400,(duration-time)/450)*.94
-   img.style.transform=`translate3d(${position.x}px,${position.y}px,0) translate(-50%,-50%) rotate(${tilt}deg) scale(${depth*facing},${depth})`
-   img.style.opacity=String(Math.max(0,alpha))
+   img.style.transform=`translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%) rotate(${tilt}deg) scale(${depth*facing},${depth})`
+   img.style.opacity=String(Math.max(0,alpha));img.style.filter=''
    const fade=time<0?0:time<=duration?1:Math.max(0,1-(time-duration)/1800)
    for(const elem of [line,halo]){elem.style.strokeDashoffset=String(length*(1-p));elem.style.opacity=String(trail?fade:0)}
   }

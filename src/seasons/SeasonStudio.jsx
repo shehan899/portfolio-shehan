@@ -51,17 +51,18 @@ function ScheduleEditor({season,onChange,onUpload,busy,demo}){
  <label className="ad-field"><span>Rockets per show</span><input type="number" min="1" max="5" value={season.fireworkCount} onChange={e=>set('fireworkCount',Number(e.target.value))}/></label>
  <label className="ad-field"><span>Launch separation (seconds)</span><input type="number" step="0.5" min="1" max="3" value={season.fireworkSpacing} onChange={e=>set('fireworkSpacing',Number(e.target.value))}/></label>
  <label className="ad-field"><span>Burst size (%)</span><input type="number" min="70" max="160" value={season.fireworkScale} onChange={e=>set('fireworkScale',Number(e.target.value))}/></label>
- <label className="ad-field"><span>Firework colour</span><input type="color" value={season.fireworkColor} onChange={e=>set('fireworkColor',e.target.value)}/></label>
+ <label className="ad-field"><span>Firework colour</span><input type="color" value={season.fireworkColor} onChange={e=>set('fireworkColor',e.target.value)}/></label><label className="ad-field"><span>Firework burst shape</span><select value={season.fireworkShape} onChange={e=>set('fireworkShape',e.target.value)}><option value="round">Classic spherical fireworks</option><option value="mixed">Classic + pink heart burst</option><option value="heart">Heart-shaped sparks</option></select></label>
+ {season.fireworkShape!=='round'&&<label className="ad-field"><span>Heart spark colour</span><input type="color" value={season.fireworkHeartColor} onChange={e=>set('fireworkHeartColor',e.target.value)}/></label>}
  </div></>}
  <div className="fx-divider"/>
- <div className="fx-section-title"><div><h3>Character choreography</h3><p>Choose a flight route for Santa, the ghost and the 2027 art.</p></div></div>
+ <div className="fx-section-title"><div><h3>Character choreography</h3><p>Choose a subtle reveal or a flight route. Paths do not need to be drawn on screen.</p></div></div>
  <div className="ad-field-grid">
   <label className="ad-field"><span>Built-in flight path</span><select value={season.characterRoute} onChange={e=>set('characterRoute',e.target.value)}>{FLIGHT_ROUTES.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
   <label className="ad-field"><span>Flyby duration (seconds)</span><input type="number" min="5" max="18" value={season.characterTravel} onChange={e=>set('characterTravel',Number(e.target.value))}/></label>
   <RepeatInput label="Character repeat" value={season.characterInterval} onChange={v=>set('characterInterval',v)} min={20}/>
   <label className="ad-field"><span>Character size (px)</span><input type="number" min="80" max="450" value={season.characterSize} onChange={e=>set('characterSize',Number(e.target.value))}/></label>
   <label className="ad-field"><span>Character vertical placement</span><select value={season.characterPosition} onChange={e=>set('characterPosition',e.target.value)}><option value="top">Upper screen</option><option value="middle">Middle screen</option><option value="bottom">Lower screen</option></select></label>
-  <label className="ad-check"><input type="checkbox" checked={season.characterTrail} onChange={e=>set('characterTrail',e.target.checked)}/> Luminous trail</label><label className="ad-field"><span>Light trail colour</span><input type="color" value={season.characterTrailColor} onChange={e=>set('characterTrailColor',e.target.value)}/></label>
+  <label className="ad-check"><input type="checkbox" checked={season.characterTrail} onChange={e=>set('characterTrail',e.target.checked)}/> Optional path trace (off by default)</label><label className="ad-field"><span>Light trail colour</span><input type="color" value={season.characterTrailColor} onChange={e=>set('characterTrailColor',e.target.value)}/></label>
  </div>
  <div className="fx-divider"/>
  <div className="fx-section-title"><div><h3>Custom animation</h3><p>Upload a transparent PNG, WebP or animated WebP (maximum 2 MB). No scripts or paid services.</p></div></div>

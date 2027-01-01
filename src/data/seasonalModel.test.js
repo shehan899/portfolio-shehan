@@ -77,3 +77,13 @@ test('neon trail and independent second/minute firework and character repeat tim
  for(const key of ['characterTrailColor','fireworkColor','fireworkRepeat','fireworkCount','fireworkSpacing','fireworkScale'])delete legacy[key]
  assert.equal(normalizeSeasons([legacy]).errors.length,0)
 })
+
+test('cinematic New Year preset reveals artwork without tracing a path and uses heart sparks',()=>{
+ const s=sample()
+ assert.equal(s.characterRoute,'reveal')
+ assert.equal(s.characterTrail,false)
+ assert.equal(s.fireworkShape,'mixed')
+ assert.equal(s.fireworkHeartColor,'#FF4D99')
+ assert.deepEqual(normalizeSeasons([s]),{data:[s],errors:[]})
+ for(const change of [{fireworkShape:'script'},{fireworkHeartColor:'url()'}])assert.ok(normalizeSeasons([{...s,...change}]).errors.length)
+})

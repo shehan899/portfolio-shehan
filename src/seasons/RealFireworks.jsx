@@ -2,7 +2,7 @@ import {useEffect,useRef} from 'react'
 
 // Two-dimensional, softly exposed light trails. Fixed frame budget, no filters
 // on the full viewport, no external media, sound, abrupt flash or strobe.
-export default function RealFireworks({accent,intensity,speed,compact,preview,repeat=24,volleys=4,spacing=2,scale=130}){
+export default function RealFireworks({accent,intensity,speed,compact,preview,repeat=24,volleys=4,spacing=2,scale=130,shape='round',heartColor='#FF4D99'}){
  const ref=useRef(null)
  useEffect(()=>{
   const canvas=ref.current
@@ -13,7 +13,8 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
   let particles=[],rockets=[]
   const count=compact?52:intensity==='high'?124:intensity==='medium'?86:54
   const cap=compact?112:260
-  const palette=[accent,accent,'#ffe5b4','#ff9fc6','#a9d7ff','#fff2cb']
+  const palette=[accent,accent,'#ffe5b4','#f5e3c7','#a9d7ff','#fff2cb']
+  const rose=[heartColor,heartColor,'#ff85ba','#ffc1d9','#fff0ef']
   const resize=()=>{
    const size=canvas.getBoundingClientRect();w=Math.max(1,size.width);h=Math.max(1,size.height)
    const scale=Math.min(window.devicePixelRatio||1,compact?1:1.5)
@@ -23,18 +24,27 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
   resize()
   const observer=new ResizeObserver(resize);observer.observe(canvas)
   const launch=()=>{
-   const x=w*(compact?(cycle%2?.80:.24):[.63,.84,.46][cycle%3])
-   const y=h*(preview?.29:compact?.19:[.20,.28,.14][cycle%3])
+   const heart=shape==='heart'||(shape==='mixed'&&cycle%4===1)
+   const x=w*(heart?(compact?.68:.73):compact?(cycle%2?.80:.24):[.63,.84,.46][cycle%3])
+   const y=h*(preview?.34:heart?.32:compact?.19:[.20,.28,.14][cycle%3])
    const fromY=h*(preview?.88:.82)
-   rockets.push({x,y,fromY,age:0,life:.85+Math.random()*.2})
+   rockets.push({x,y,fromY,age:0,life:.85+Math.random()*.2,heart})
    cycle++
   }
-  const burst=(x,y)=>{
+  const burst=(x,y,heart)=>{
    const spread=Math.min(w,h)*(preview?.27:compact?.22:.27)*scale/100
    for(let i=0;i<count;i++){
     const angle=2*Math.PI*i/count+(Math.random()-.5)*.19
     const inner=i%5===0;const velocity=spread*(inner?.32+Math.random()*.25:.65+Math.random()*.67)/1.2
-    particles.push({x,y,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,age:0,life:2.1+Math.random()*1.05,colour:palette[i%palette.length],weight:.75+Math.random()*1.1,inner})
+    // Pink heart is a true shaped pyrotechnic bloom, not a continuous path.
+    const t=2*Math.PI*i/count+(Math.random()-.5)*.045
+    const hx=16*Math.pow(Math.sin(t),3)/16
+    const hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17
+    const ring=inner?.61+Math.random()*.19:.94+Math.random()*.10
+    const vx=heart?hx*spread*1.02*ring:Math.cos(angle)*velocity
+    const vy=heart?hy*spread*1.02*ring:Math.sin(angle)*velocity
+    const colours=heart?rose:palette
+    particles.push({x,y,vx,vy,age:0,life:heart?2.4+Math.random()*.65:2.1+Math.random()*1.05,colour:colours[i%colours.length],weight:heart?.62+Math.random()*.85:.75+Math.random()*1.1,inner,heart})
    }
    if(particles.length>cap)particles=particles.slice(-cap)
   }
@@ -51,7 +61,7 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
    ctx.clearRect(0,0,w,h)
    for(const rocket of rockets){
     rocket.age+=dt
-    if(rocket.age>=rocket.life){burst(rocket.x,rocket.y);continue}
+    if(rocket.age>=rocket.life){burst(rocket.x,rocket.y,rocket.heart);continue}
     const q=rocket.age/rocket.life, y=rocket.fromY+(rocket.y-rocket.fromY)*(1-Math.pow(1-q,1.5))
     ctx.globalAlpha=.65;ctx.strokeStyle=accent;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rocket.x,y+Math.min(35,(rocket.fromY-y)*.22));ctx.lineTo(rocket.x,y);ctx.stroke()
     ctx.globalAlpha=.9;ctx.fillStyle='#fff0c2';ctx.fillRect(rocket.x-1,y-1,2,2)
@@ -65,8 +75,8 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
     p.vx*=Math.pow(.63,dt);p.vy=p.vy*Math.pow(.63,dt)+18*dt
     p.x+=p.vx*dt;p.y+=p.vy*dt
     const fade=Math.pow(1-p.age/p.life,1.25)*Math.min(1,p.age/.13)
-    const tail=Math.min(.22,.035+p.age*.06)
-    ctx.globalAlpha=fade*.50
+    const tail=p.heart?Math.min(.115,.025+p.age*.035):Math.min(.22,.035+p.age*.06)
+    ctx.globalAlpha=fade*(p.heart?.34:.50)
     ctx.strokeStyle=p.colour;ctx.lineWidth=p.weight*3.1;ctx.lineCap='round'
     ctx.beginPath();ctx.moveTo(px-p.vx*tail,py-p.vy*tail);ctx.lineTo(p.x,p.y);ctx.stroke()
     ctx.globalAlpha=fade*.98;ctx.lineWidth=p.weight*1.13
@@ -78,6 +88,6 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
   }
   frame=requestAnimationFrame(tick)
   return()=>{cancelAnimationFrame(frame);observer.disconnect();ctx.clearRect(0,0,w,h)}
- },[accent,intensity,speed,compact,preview,repeat,volleys,spacing,scale])
+ },[accent,intensity,speed,compact,preview,repeat,volleys,spacing,scale,shape,heartColor])
  return <canvas ref={ref} className="fx-real-fireworks" aria-hidden="true"/>
 }

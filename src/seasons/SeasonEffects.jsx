@@ -32,7 +32,7 @@ export function EffectCanvas({season,paused=false,fixed=false}){
  return <div className={'fx-layer '+(fixed?'fx-fixed':'fx-contained')} aria-hidden="true" style={{'--fx-accent':season.accent,'--fx-speed':speed}}>
   {season.effects.map(effect=>{
    if(['sleigh','ghost','year2027'].includes(effect))return <CharacterFlyby key={effect} src={effect==='sleigh'?santa:effect==='ghost'?ghost:yearArt} route={season.characterRoute} interval={season.characterInterval} travel={season.characterTravel} trail={season.characterTrail} accent={season.characterTrailColor} position={season.characterPosition} size={season.characterSize} compact={compact} speed={speed} mirror={effect!=='year2027'} preview={!fixed}/>
-   if(effect==='fireworks')return <RealFireworks key={effect} accent={season.fireworkColor} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={season.fireworkRepeat} volleys={season.fireworkCount} spacing={season.fireworkSpacing} scale={season.fireworkScale}/>
+   if(effect==='fireworks')return <RealFireworks key={effect} accent={season.fireworkColor} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={season.fireworkRepeat} volleys={season.fireworkCount} spacing={season.fireworkSpacing} scale={season.fireworkScale} shape={season.fireworkShape} heartColor={season.fireworkHeartColor}/>
    if(effect==='moonlight')return <div key={effect} className="fx-moonlight"><span/></div>
    if(effect==='heritage')return <div key={effect} className="fx-heritage-lights"><i/><i/><i/></div>
    if(effect==='oil-lamps')return <div key={effect} className="fx-oil-lamps">{[0,1,2].slice(0,compact?2:3).map(n=><i key={n} style={{'--lamp-x':(n===0?8:n===1?83:48)+'%','--lamp-delay':(-n*1.1)+'s'}}><span/></i>)}</div>
