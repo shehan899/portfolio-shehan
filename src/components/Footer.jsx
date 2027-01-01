@@ -1,3 +1,4 @@
+import {CustomSocialLinks} from './CustomFields.jsx'
 import React, { memo } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { LinkedInIcon, GithubIcon } from './Icons';
@@ -58,7 +59,7 @@ function Footer({ onNavigate, onOpenCV }) {
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={personalInfo.socialLinks.linkedin}
               target="_blank"
@@ -77,6 +78,7 @@ function Footer({ onNavigate, onOpenCV }) {
             >
               <GithubIcon className="w-4 h-4" />
             </a>
+            <CustomSocialLinks fields={personalInfo.socialLinks.customFields}/>
             <button
               type="button"
               onClick={() => onNavigate && onNavigate('hero')}

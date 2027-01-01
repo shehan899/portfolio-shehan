@@ -22,10 +22,25 @@ function Record({item,index,children,initialOpen}){
     {children}
   </details>
 }
+function CustomFieldsEditor({def,value,onChange}){
+  const update=(i,key,next)=>onChange(value.map((f,n)=>n===i?{...f,[key]:next}:f))
+  const move=(i,offset)=>{const fields=[...value];[fields[i],fields[i+offset]]=[fields[i+offset],fields[i]];onChange(fields)}
+  return <div className="ad-list ad-custom">
+    <div className="ad-list-head"><h3>{def.label} <small>{value.length}</small></h3><button type="button" className="ad-small" disabled={value.length>=def.max} onClick={()=>onChange([...value,{label:'',type:def.linksOnly?'link':'text',value:''}])}><Plus size={16}/> {def.linksOnly?'Add link':'Add field'}</button></div>
+    <p className="ad-muted">Create your own {def.linksOnly?'named HTTPS links':'label and value pairs or HTTPS links'}. These will appear publicly only after you publish.</p>
+    {value.map((f,i)=><fieldset className="ad-group ad-custom-row" key={i}><legend>{f.label||'New field '+(i+1)}</legend>
+      <div className="ad-row-tools"><button type="button" className="ad-icon" disabled={i===0} onClick={()=>move(i,-1)} aria-label="Move field up"><ChevronUp size={17}/></button><button type="button" className="ad-icon" disabled={i===value.length-1} onClick={()=>move(i,1)} aria-label="Move field down"><ChevronDown size={17}/></button><button type="button" className="ad-icon ad-danger" onClick={()=>onChange(value.filter((_,n)=>n!==i))} aria-label="Remove custom field"><Trash2 size={17}/></button></div>
+      <div className="ad-field-grid"><label className="ad-field"><span>Field name</span><input maxLength={80} value={f.label} placeholder={def.linksOnly?'e.g. Behance':'e.g. Languages'} onChange={e=>update(i,'label',e.target.value)}/></label>
+      {!def.linksOnly&&<label className="ad-field"><span>Field type</span><select value={f.type} onChange={e=>update(i,'type',e.target.value)}><option value="text">Text / details</option><option value="link">HTTPS link</option></select></label>}
+      <label className="ad-field ad-wide"><span>{f.type==='link'?'HTTPS URL':'Information'}</span>{f.type==='link'?<input type="url" maxLength={2000} placeholder="https://…" value={f.value} onChange={e=>update(i,'value',e.target.value)}/>:<textarea rows={3} maxLength={2000} placeholder="Enter details" value={f.value} onChange={e=>update(i,'value',e.target.value)}/>}</label></div>
+    </fieldset>)}
+  </div>
+}
 function Field({def,value,onChange,upload,library,demo}){
   const [localPreview,setLocalPreview]=useState('')
   useEffect(()=>()=>{if(localPreview)URL.revokeObjectURL(localPreview)},[localPreview])
   const label=def.label||'Field'
+  if(def.type==='custom')return <CustomFieldsEditor def={def} value={value} onChange={onChange}/>
   if(def.type==='object')return <fieldset className="ad-group">{def.label&&<legend>{label}</legend>}<div className="ad-field-grid">{Object.entries(def.fields).map(([k,v])=><Field key={k} def={v} value={value[k]} onChange={next=>onChange({...value,[k]:next})} upload={upload} library={library} demo={demo}/>)}</div></fieldset>
   if(def.type==='list'){
     const change=(i,v)=>onChange(value.map((x,n)=>i===n?v:x))
@@ -146,7 +161,7 @@ export default function Admin(){
   const signOut=async()=>{if(dirty&&!window.confirm('Leave with unsaved changes?'))return;sessionStorage.removeItem(previewKey);if(demo){setDemo(false);setDraft(clone(defaultContent));setSaved(clone(defaultContent));setRevision(0);return}await supabase.auth.signOut();setOwner(null)}
   if(!hasAccess)return <Login onLogin={authenticate} onDemo={()=>setDemo(true)} busy={busy} error={error}/>
   const current=navigation.find(([key])=>key===section)
-  const stats=[['Projects',draft.projectsData.length,'projectsData',FolderKanban],['Experience',draft.experienceData.length,'experienceData',BriefcaseBusiness],['Courses & certificates',draft.educationAndCertifications.certifications.length,'educationAndCertifications',GraduationCap],['Skills',Object.values(draft.skillsData).flat().length,'skillsData',Code2]]
+  const stats=[['Projects',draft.projectsData.length,'projectsData',FolderKanban],['Experience',draft.experienceData.length,'experienceData',BriefcaseBusiness],['Courses & certificates',draft.educationAndCertifications.certifications.length,'educationAndCertifications',GraduationCap],['Skills',Object.entries(draft.skillsData).filter(([key])=>key!=='customFields').flatMap(([,items])=>items).length,'skillsData',Code2]]
   return <div className="ad-shell">
     {menu&&<button className="ad-menu-backdrop" aria-label="Close navigation menu" onClick={()=>setMenu(false)} />}
     <aside id="ad-navigation" aria-label="Admin navigation" className={'ad-sidebar '+(menu?'ad-mobile-open':'')}><div className="ad-brand"><img className="ad-mark" src="../favicon.svg?v=4" alt="" /><div>ORBITAL <small>COMMAND CENTER</small></div><button className="ad-mobile-toggle ad-icon" onClick={()=>setMenu(false)} aria-label="Close navigation"><X/></button></div>

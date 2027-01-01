@@ -1,3 +1,4 @@
+import {CustomFields} from './CustomFields.jsx'
 import { memo } from 'react'
 import { usePortfolio } from '../data/portfolioContext.js'
 
@@ -22,7 +23,7 @@ function Experience() {
             <h3>{job.role}</h3>
             <strong>{job.company}</strong>
             {job.location && <p>{job.location}</p>}
-            <p>{job.description}</p>
+            <p>{job.description}</p><CustomFields fields={job.customFields}/>
             {job.achievements?.length > 0 && (
               <details>
                 <summary>Achievements &amp; skills</summary>

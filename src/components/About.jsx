@@ -1,3 +1,4 @@
+import {CustomFields} from './CustomFields.jsx'
 import { memo } from 'react'
 import { usePortfolio } from '../data/portfolioContext.js'
 import { MapPin } from 'lucide-react'
@@ -34,19 +35,21 @@ function About() {
               <p className="current-role-meta">
                 {personalInfo.currentEmployment.type} · {personalInfo.currentEmployment.industry}
               </p>
+              <CustomFields fields={personalInfo.currentEmployment.customFields}/>
             </div>
           )}
           <p>{about.bio}</p>
           <p>{about.bioSecondary}</p>
           <h3>Core focus</h3>
           <p>{about.focusAreas.join(' · ')}</p>
+          <CustomFields fields={about.customFields}/>
         </div>
       </div>
       <div className="pillars">
         {about.pillars.map((p) => (
           <article key={p.title}>
             <h3>{p.title}</h3>
-            <p>{p.description}</p>
+            <p>{p.description}</p><CustomFields fields={p.customFields}/>
           </article>
         ))}
       </div>

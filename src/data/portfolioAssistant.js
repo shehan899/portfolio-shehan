@@ -46,6 +46,32 @@ function findRelevantRecord(question,data){
   if(!best||best.score<2||best.hits.length/q.length<0.5||best.score===(ranked[1]?.score||0))return null
   return answer(best.record.title+'\n\n'+summarize(best.record.summary),best.record.action)
 }
+// Match explicitly named custom fields; never infer missing facts.
+function findCustomField(question,data){
+  const records=[]
+  const add=(obj,section,title)=>{
+    for(const field of obj?.customFields||[])records.push({...field,section,title})
+  }
+  const {personalInfo:info,aboutData:about,skillsData:skills,educationAndCertifications:ed}=data
+  add(info,'contact','Profile')
+  add(info.socialLinks,'contact','Social links')
+  add(info.currentEmployment,'experience','Current employment')
+  add(about,'about','About')
+  add(skills,'skills','Skills')
+  add(ed,'education','Education')
+  for(const p of about.pillars)add(p,'about',p.title)
+  for(const s of [...skills.designTools,...skills.uxSkills])add(s,'skills',s.name||s.title)
+  for(const j of data.experienceData)add(j,'experience',j.role+' at '+j.company)
+  for(const p of data.projectsData)add(p,'projects',p.title)
+  for(const e of ed.education)add(e,'education',e.degree)
+  for(const e of [...ed.certifications,...ed.achievements])add(e,'education',e.title)
+  const matches=records.filter(f=>normalize(f.label).length>=3&&includesPhrase(question,f.label))
+  const scoped=matches.filter(f=>includesPhrase(question,f.title))
+  const selected=scoped.length?scoped:matches
+  if(selected.length===1){const f=selected[0];return answer(f.title+' — '+f.label+': '+summarize(f.value,700),f.section)}
+  if(selected.length>1)return answer('Multiple published entries match that field. Please specify: '+join(selected.map(f=>f.title))+'.')
+  return null
+}
 export const starterQuestions=['What projects has Shehan built?','What are his skills?','Tell me about his experience','How can I contact him?']
 export function answerPortfolio(question,data,previousContext=null){
   let q=normalize(question).slice(0,500)
@@ -64,6 +90,8 @@ export function answerPortfolio(question,data,previousContext=null){
     if(previousProject&&!projectMatches(q,projectsData).length&&!has(q,topics.contact)&&!has(q,topics.cv))q=normalize(previousProject.title)+' '+q
     else if(followUp&&previousContext.section)q=previousContext.section+' '+q
   }
+  const custom=findCustomField(q,data)
+  if(custom)return custom
   const matched=projectMatches(q,projectsData)
   const isContact=has(q,topics.contact)
   if(isContact)return answer((info.availability?info.availability+'. ':'')+'Use the Contact Me tab to send a message, or the website’s contact section for the available contact options.','contact')
@@ -79,7 +107,7 @@ export function answerPortfolio(question,data,previousContext=null){
       tags?'Technologies / tags: '+tags+'.':''].filter(Boolean).join('\n\n'),'projects',{section:'projects',projectId:p.id})
   }
   if(matched.length>1)return answer('Matching projects: '+join(matched.map(p=>p.title))+'. Open the Projects section to compare their details.','projects')
-  if(has(q,topics.social))return answer('Public GitHub and LinkedIn links are available in the Contact section. Project source/demo links appear on the relevant projects when provided.','contact')
+  if(has(q,topics.social))return answer('Public social links are available in the Contact section. Project source/demo links appear on the relevant projects when provided.','contact')
   if(has(q,topics.projects))return answer(projectsData.length?'Published projects ('+projectsData.length+'): '+join(projectsData.map(p=>p.title))+'. Ask about a project by name for details.':'No projects have been published yet.','projects')
   const allSkills=unique([...skillsData.frontendSkills,...skillsData.backendSkills,...skillsData.designTools.map(x=>x.name),...skillsData.uxSkills.map(x=>x.title),...skillsData.softSkills])
   const specific=allSkills.filter(skill=>{const s=normalize(skill);return s.length>=3&&(includesPhrase(q,s)||(s.endsWith('.js')&&includesPhrase(q,s.slice(0,-3))))})

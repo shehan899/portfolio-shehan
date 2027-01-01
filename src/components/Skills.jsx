@@ -1,3 +1,4 @@
+import {CustomFields} from './CustomFields.jsx'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { usePortfolio } from '../data/portfolioContext.js'
 
@@ -192,8 +193,10 @@ function Skills() {
       </div>
       {pages>1&&<div className="filters"><button disabled={shownPage===0} onClick={()=>{setPage(shownPage-1);setSelected(0)}}>Previous</button><span aria-live="polite">{shownPage+1} / {pages}</span><button disabled={shownPage===pages-1} onClick={()=>{setPage(shownPage+1);setSelected(0)}}>Next</button></div>}
       <div className="skill-info" aria-live="polite">
-        {current ? (current.category || current.desc || current) : "No skills added yet."}
+        {current ? (current.category || current.desc || current.name || current.title || current) : "No skills added yet."}
+        <CustomFields fields={current?.customFields}/>
       </div>
+      <CustomFields fields={data.customFields}/>
     </section>
   )
 }

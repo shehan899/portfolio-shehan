@@ -191,3 +191,7 @@ body { inline-size: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .ad-shell *, .ad-login * { scroll-behavior: auto; transition: none; animation: none; }
 }
+
+.ad-custom{border-top:1px solid #2c3b49;padding-top:16px;margin-top:5px}
+.ad-custom-row{background:#0c141e}
+.ad-custom-row legend{max-width:90%;overflow-wrap:anywhere}

@@ -1,3 +1,4 @@
+import {CustomFields,CustomSocialLinks} from './CustomFields.jsx'
 import React, { useEffect } from 'react';
 import { Printer, X } from 'lucide-react';
 import { usePortfolio } from '../data/portfolioContext.js'
@@ -75,7 +76,7 @@ export default function CVModal({ open, onClose }) {
             <div>{personalInfo.email}</div>
             <div>{personalInfo.phone}</div>
             <div>shehankavinda.com</div>
-            <div>linkedin.com/in/shehan-kavinda-6a98b1329 · github.com/shehan223</div>
+            <div className="flex flex-wrap gap-2 justify-end">{[['LinkedIn',personalInfo.socialLinks.linkedin],['GitHub',personalInfo.socialLinks.github]].filter(([,url])=>url&&url!=='#').map(([label,url])=><a key={label} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}<CustomSocialLinks fields={personalInfo.socialLinks.customFields}/></div>
           </div>
         </header>
 
@@ -84,7 +85,7 @@ export default function CVModal({ open, onClose }) {
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 mb-2">
             Profile Summary
           </h2>
-          <p className="text-sm text-slate-700 leading-relaxed">{aboutData.bio}</p>
+          <p className="text-sm text-slate-700 leading-relaxed">{aboutData.bio}</p><CustomFields fields={personalInfo.customFields}/><CustomFields fields={aboutData.customFields}/><CustomFields fields={personalInfo.currentEmployment.customFields}/>
         </section>
 
         {/* Education */}
@@ -99,7 +100,7 @@ export default function CVModal({ open, onClose }) {
                 <span className="text-xs font-medium text-slate-600">{edu.period}</span>
               </div>
               <div className="text-xs font-medium text-sky-700 mb-1">{edu.institution}</div>
-              <p className="text-xs text-slate-600 leading-relaxed">{edu.details}</p>
+              <p className="text-xs text-slate-600 leading-relaxed">{edu.details}</p><CustomFields fields={edu.customFields}/>
             </div>
           ))}
         </section>
@@ -132,6 +133,7 @@ export default function CVModal({ open, onClose }) {
                 ) : (
                   <p className="text-xs text-slate-700 leading-relaxed">{exp.description}</p>
                 )}
+                <CustomFields fields={exp.customFields}/>
               </div>
             ))}
           </div>
@@ -150,7 +152,7 @@ export default function CVModal({ open, onClose }) {
                 <p className="text-[11px] text-slate-600 leading-relaxed mb-1.5">
                   {proj.description}
                 </p>
-                <p className="text-[11px] font-medium text-slate-800">{proj.metrics}</p>
+                <p className="text-[11px] font-medium text-slate-800">{proj.metrics}</p><CustomFields fields={proj.customFields}/>
               </div>
             ))}
           </div>
@@ -179,6 +181,7 @@ export default function CVModal({ open, onClose }) {
               {skillsData.softSkills.join(', ')}
             </div>
           </div>
+          <CustomFields fields={skillsData.customFields}/>
         </section>
 
         {/* Certifications & Achievements */}
@@ -190,7 +193,7 @@ export default function CVModal({ open, onClose }) {
             <ul className="space-y-1.5 text-xs text-slate-700">
               {educationAndCertifications.certifications.map((c) => (
                 <li key={c.title}>
-                  <strong className="text-slate-900">{c.title}</strong> — {c.issuer} ({c.year})
+                  <strong className="text-slate-900">{c.title}</strong> — {c.issuer} ({c.year})<CustomFields fields={c.customFields}/>
                 </li>
               ))}
             </ul>
@@ -202,12 +205,13 @@ export default function CVModal({ open, onClose }) {
             <ul className="space-y-1.5 text-xs text-slate-700">
               {educationAndCertifications.achievements.map((a) => (
                 <li key={a.title}>
-                  <strong className="text-slate-900">{a.title}</strong> ({a.organization})
+                  <strong className="text-slate-900">{a.title}</strong> ({a.organization})<CustomFields fields={a.customFields}/>
                 </li>
               ))}
             </ul>
           </div>
         </section>
+        <CustomFields fields={educationAndCertifications.customFields}/>
       </div>
     </div>
   );

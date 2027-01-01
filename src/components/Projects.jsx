@@ -1,3 +1,4 @@
+import {CustomFields} from './CustomFields.jsx'
 import { memo, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { usePortfolio } from '../data/portfolioContext.js'
@@ -35,7 +36,7 @@ function Projects({ onOpenProject }) {
               <h3>{p.title}</h3>
               <p>{p.description}</p>
               <small>{p.tags.join(' · ')}</small>
-              <strong>{p.metrics}</strong>
+              <strong>{p.metrics}</strong><CustomFields fields={p.customFields}/>
               <button onClick={() => onOpenProject(p)}>
                 Read case study <ArrowUpRight size={17} />
               </button>

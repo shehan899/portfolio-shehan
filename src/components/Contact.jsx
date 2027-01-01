@@ -1,3 +1,4 @@
+import {CustomFields,CustomSocialLinks} from './CustomFields.jsx'
 import { memo } from 'react'
 import ContactForm from './ContactForm'
 import { ArrowUpRight, Mail, Phone, MapPin } from 'lucide-react'
@@ -51,7 +52,9 @@ function Contact() {
             <a href={info.socialLinks.github}>
               GitHub <ArrowUpRight />
             </a>
+          <CustomSocialLinks fields={info.socialLinks.customFields}/>
           </div>
+          <CustomFields fields={info.customFields}/>
         </div>
         <ContactForm />
       </div>

@@ -12,32 +12,34 @@ const bool = (label) => field('boolean',label)
 const object = (fields,label='') => ({type:'object',label,fields})
 const list = (item,label='',max=100) => ({type:'list',label,item,max})
 const textList = label => list(str('Item'),label)
-const job = object({role:str('Job title'),company:str('Company'),type:str('Employment type'),status:str('Status badge'),current:bool('Current position'),industry:str('Industry'),period:str('Dates'),location:str('Location'),description:long('Description'),achievements:textList('Achievements'),skillsUsed:textList('Skills used')})
-const project = object({id:str('Project ID',{readOnly:true}),title:str('Project title'),subtitle:str('Subtitle'),category:str('Category'),featured:bool('Featured'),description:long('Summary'),metrics:long('Outcome / impact'),tags:textList('Tags'),problem:long('Problem'),solution:long('Solution'),features:textList('Features'),liveUrl:link('Live demo URL'),figmaUrl:link('Figma URL'),githubUrl:link('GitHub URL'),image:photo('Cover photo'),gallery:list(photo('Screenshot'),'More screenshots',20)})
-const cert = object({title:str('Course / certificate'),issuer:str('Issuer'),year:str('Date / year'),badge:str('Status'),image:photo('Certificate image'),credentialUrl:link('Credential URL')})
+const custom = (label='Additional details',linksOnly=false) => field('custom',label,{linksOnly,max:20})
+const extensible = (fields,label='') => object({...fields,customFields:custom()},label)
+const job = extensible({role:str('Job title'),company:str('Company'),type:str('Employment type'),status:str('Status badge'),current:bool('Current position'),industry:str('Industry'),period:str('Dates'),location:str('Location'),description:long('Description'),achievements:textList('Achievements'),skillsUsed:textList('Skills used')})
+const project = extensible({id:str('Project ID',{readOnly:true}),title:str('Project title'),subtitle:str('Subtitle'),category:str('Category'),featured:bool('Featured'),description:long('Summary'),metrics:long('Outcome / impact'),tags:textList('Tags'),problem:long('Problem'),solution:long('Solution'),features:textList('Features'),liveUrl:link('Live demo URL'),figmaUrl:link('Figma URL'),githubUrl:link('GitHub URL'),image:photo('Cover photo'),gallery:list(photo('Screenshot'),'More screenshots',20)})
+const cert = extensible({title:str('Course / certificate'),issuer:str('Issuer'),year:str('Date / year'),badge:str('Status'),image:photo('Certificate image'),credentialUrl:link('Credential URL')})
 
 export const contentSchema = object({
-  personalInfo:object({
+  personalInfo:extensible({
     name:str('Full name'),shortName:str('Short name'),brandName:str('Navbar brand'),role:str('Primary role'),profileImage:photo('Profile photo'),cvUrl:file('Optional CV PDF'),profileImageAlt:str('Profile photo alternative text'),secondaryRole:str('Secondary role'),tagline:str('Tagline'),subTagline:long('Detailed introduction'),
     heroSummary:long('Hero paragraph'),footerSummary:long('Footer description'),
-    currentEmployment:object({company:str('Company'),position:str('Position'),type:str('Type'),status:str('Status'),industry:str('Industry'),description:long('Description')},'Current employment'),
+    currentEmployment:extensible({company:str('Company'),position:str('Position'),type:str('Type'),status:str('Status'),industry:str('Industry'),description:long('Description')},'Current employment'),
     location:str('Location'),email:str('Public contact email'),
     phone:field('tel','Phone number (include country code, leave blank to hide)',{missingValue:baseline.personalInfo.phone}),
     whatsapp:field('tel','WhatsApp number (include country code, leave blank to hide)',{missingValue:'+94785615213'}),
     availability:str('Availability'),coreProjects:str('Project count'),academicTasks:str('Academic task count'),startYear:str('Start year'),
-    socialLinks:object({linkedin:link('LinkedIn'),github:link('GitHub')},'Social links')
+    socialLinks:object({linkedin:link('LinkedIn'),github:link('GitHub'),customFields:custom('Additional social links',true)},'Social links')
   },'Profile & contact'),
-  aboutData:object({title:str('Heading'),bio:long('Biography'),bioSecondary:long('Additional biography'),focusAreas:textList('Focus areas'),pillars:list(object({title:str('Title'),description:long('Description')}),'Focus cards'),gallery:list(photo('Photo'),'Additional photos',30)},'About & photos'),
-  skillsData:object({designTools:list(object({name:str('Skill'),level:number('Proficiency (0–100)'),category:str('Category')}),'Design & multimedia',100),frontendSkills:textList('Frontend & web'),backendSkills:textList('Backend & databases'),uxSkills:list(object({title:str('Skill'),desc:long('Description')}),'UX & methods'),softSkills:textList('Soft skills')},'Skills'),
+  aboutData:extensible({title:str('Heading'),bio:long('Biography'),bioSecondary:long('Additional biography'),focusAreas:textList('Focus areas'),pillars:list(extensible({title:str('Title'),description:long('Description')}),'Focus cards'),gallery:list(photo('Photo'),'Additional photos',30)},'About & photos'),
+  skillsData:extensible({designTools:list(extensible({name:str('Skill'),level:number('Proficiency (0–100)'),category:str('Category')}),'Design & multimedia',100),frontendSkills:textList('Frontend & web'),backendSkills:textList('Backend & databases'),uxSkills:list(extensible({title:str('Skill'),desc:long('Description')}),'UX & methods'),softSkills:textList('Soft skills')},'Skills'),
   experienceData:list(job,'Experience'),
   projectsData:list(project,'Projects'),
-  educationAndCertifications:object({education:list(object({degree:str('Qualification'),institution:str('Institution'),period:str('Dates'),details:long('Details')}),'Education'),certifications:list(cert,'Courses & certifications'),achievements:list(object({title:str('Title'),organization:str('Organization'),description:long('Description'),image:photo('Evidence photo'),credentialUrl:link('Evidence URL')}),'Achievements'),stats:list(object({value:str('Value'),label:str('Label'),suffix:str('Suffix')}),'Stats',12)},'Education & achievements'),
+  educationAndCertifications:extensible({education:list(extensible({degree:str('Qualification'),institution:str('Institution'),period:str('Dates'),details:long('Details')}),'Education'),certifications:list(cert,'Courses & certifications'),achievements:list(extensible({title:str('Title'),organization:str('Organization'),description:long('Description'),image:photo('Evidence photo'),credentialUrl:link('Evidence URL')}),'Achievements'),stats:list(object({value:str('Value'),label:str('Label'),suffix:str('Suffix')}),'Stats',12)},'Education & achievements'),
   seo:object({title:str('Search title'),description:long('Search description'),image:photo('Social link preview image')},'SEO')
 })
 
 export function defaultValue(def) {
   if (def.type==='object') return Object.fromEntries(Object.entries(def.fields).map(([k,v])=>[k,defaultValue(v)]))
-  if (def.type==='list') return []
+  if (def.type==='list'||def.type==='custom') return []
   if (def.type==='number') return 0
   if (def.type==='boolean') return false
   return ''
@@ -78,7 +80,24 @@ export function internationalNumber(value){
 function normalize(def,value,path,strict,errors){
   // Older snapshots omit this field. An explicitly saved empty string must stay empty.
   if(value===undefined && def.missingValue!==undefined)return def.missingValue
-  if(value===undefined && !strict) return defaultValue(def)
+  if(value===undefined && (!strict||def.type==='custom')) return defaultValue(def)
+  if(def.type==='custom'){
+    if(!Array.isArray(value)||value.length>def.max){errors.push(path+' must have at most '+def.max+' custom fields');return []}
+    const labels=new Set()
+    return value.map((entry,i)=>{
+      const where=path+'['+i+']'
+      const label=typeof entry?.label==='string'?entry.label.trim():''
+      const value=typeof entry?.value==='string'?entry.value.trim():''
+      const type=entry?.type
+      const key=label.normalize('NFKC').toLowerCase()
+      if(!label||label.length>80||hasUnsafeHeaderChars(label)||labels.has(key))errors.push(where+': enter a unique field name (1–80 characters)')
+      labels.add(key)
+      if(type!=='link'&&(type!=='text'||def.linksOnly))errors.push(where+': choose a supported field type')
+      if(!value||value.length>2000)errors.push(where+': enter a value (1–2,000 characters)')
+      if(type==='link'&&(!value||value==='#'||!safeLink(value)))errors.push(where+': enter a safe HTTPS URL')
+      return {label,type:type==='link'?'link':'text',value}
+    })
+  }
   if(def.type==='object'){
     if(!value || typeof value!=='object' || Array.isArray(value)){errors.push(path+' must be an object');return defaultValue(def)}
     return Object.fromEntries(Object.entries(def.fields).map(([k,v])=>[k,normalize(v,value[k],path+'.'+k,strict,errors)]))
@@ -120,6 +139,6 @@ export function validateContent(input,{stored=false}={}){
     ids.add(p.id)
     if(!p.title.trim()||!p.category.trim()) errors.push('Project title and category are required')
   }
-  if(JSON.stringify(data).length>200000)errors.push('Content limit exceeded')
+  if(new TextEncoder().encode(JSON.stringify(data)).length>200000)errors.push('Content limit exceeded')
   return {data,errors}
 }

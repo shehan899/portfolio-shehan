@@ -1312,3 +1312,17 @@ html.menu-open .signal {
 
 #hero .quick-hero-link{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:6px;color:var(--ice);font-size:13px;font-weight:600;max-width:100%;flex-wrap:wrap}
 #hero .quick-hero-link:hover{text-decoration:underline}
+
+/* Owner-defined information: wrap long labels and values at every viewport. */
+.portfolio-custom-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:1rem 0;min-width:0}
+.portfolio-custom-fields>div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 12px;border:1px solid #8fd8ff35;border-radius:10px;background:#101b2866;min-width:0;overflow-wrap:anywhere}
+.portfolio-custom-fields dt{font-size:.75rem;color:#8fd8ff;font-weight:600}
+.portfolio-custom-fields dd{margin:0;white-space:pre-wrap;font-size:.9rem}
+.portfolio-custom-fields a{display:inline-flex;align-items:center;gap:5px;color:#a5e0ff}
+.print-cv-sheet .portfolio-custom-fields>div{background:transparent;border-color:#cbd5e1}
+.print-cv-sheet .portfolio-custom-fields dt,.print-cv-sheet .portfolio-custom-fields a{color:#075985}
+.print-cv-sheet .portfolio-custom-fields dd{color:#334155}
+
+.portfolio-custom-social{min-width:0;max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:5px}.portfolio-custom-social svg{flex-shrink:0}
+
+.social{flex-wrap:wrap;min-width:0}

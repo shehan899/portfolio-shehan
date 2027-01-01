@@ -52,3 +52,11 @@ test('follow-up questions remember the referenced project but explicit topic cha
 test('ORBI identifies itself without claiming to be a generative model',()=>{
   assert.match(answerPortfolio('Who are you?',defaultContent).text,/ORBI.*not an external generative AI/)
 })
+
+test('ORBI looks up specifically named custom information without inventing missing facts',()=>{
+ const content=structuredClone(defaultContent)
+ content.personalInfo.customFields=[{label:'Spoken languages',type:'text',value:'Sinhala and English'}]
+ const result=answerPortfolio('What are the spoken languages?',content)
+ assert.match(result.text,/Sinhala and English/)
+ assert.match(answerPortfolio('What is his favourite planet?',content).text,/don’t have an answer/)
+})

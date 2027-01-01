@@ -5,3 +5,11 @@
 @media(max-width:650px){.q-wrap{padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}.q-header-inner{min-height:66px}.q-brand{font-size:14px;gap:6px}.q-brand img{width:28px;height:28px}.q-brand small{font-size:9px}.q-switch{padding:8px;font-size:12px;gap:5px}.q-switch svg:first-child{display:none}.q-hero{margin-top:18px;grid-template-columns:minmax(0,1fr);gap:22px;padding:22px}.q-photo{grid-row:1;max-width:130px;justify-self:start}.q-photo div{display:none}.q-hero h1{margin:10px 0 7px}.q-projects{grid-template-columns:minmax(0,1fr)}.q-section{margin:30px 0}.q-panel,.q-project-body{padding:18px}.q-project{padding:0}.q-actions>*{flex:1 1 auto}.q-nav a{padding:8px 12px}.q-facts{gap:8px}.q-header-inner{flex-wrap:wrap;padding-block:8px}}
 @media(max-width:340px){.q-hero{padding:17px}.q-hero h1{font-size:2rem}.q-switch{flex:0 1 auto}.q-actions>*{flex-basis:100%}}
 @media print{:root{color-scheme:light;background:white;color:#17212a}.q-header,.q-nav,.q-footer,.q-actions,.q-skip,.q-switch,.q-draft{display:none!important}.q-wrap{padding:0;width:100%;max-width:none}.q-hero,.q-panel{background:white;color:#17212a;border-color:#b5c0ca;box-shadow:none;break-inside:avoid;padding:12px}.q-hero{margin-top:0;grid-template-columns:1fr 100px}.q-photo{grid-row:auto}.q-section{margin:16px 0}.q-heading span,.q-label,.q-accent,.q-role,.q-available,.q-role-secondary,.q-meta,.q-date,p,.q-bullets,.q-facts,.q-photo div{color:#334155}.q-tags li{background:white;color:#334155;border-color:#cbd5e1}.q-project-image{display:none}.q-project-body{padding:0}.q-project details{display:none}.q-links a{color:#1d4f70}.q-projects{gap:10px}.q-heading h2{font-size:20px}.q-hero h1{font-size:36px}}
+
+.portfolio-custom-fields{display:grid;gap:8px;margin:1rem 0;min-width:0}
+.portfolio-custom-fields>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #8fd8ff35;border-radius:8px;overflow-wrap:anywhere;min-width:0}
+.portfolio-custom-fields dt{font-size:.75rem;font-weight:600;color:#8fd8ff}
+.portfolio-custom-fields dd{margin:0;white-space:pre-wrap;font-size:.9rem}
+.portfolio-custom-fields a{display:inline-flex;align-items:center;gap:5px}
+
+.portfolio-custom-social{min-width:0;max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:5px}.portfolio-custom-social svg{flex-shrink:0}

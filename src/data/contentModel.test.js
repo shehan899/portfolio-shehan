@@ -61,3 +61,47 @@ test('rejects mailto delimiters and malformed owner email while preserving legit
  const data=structuredClone(defaultContent);data.personalInfo.email='name+tag@example.com'
  assert.equal(validateContent(data).errors.length,0)
 })
+
+test('legacy published and draft data accept missing custom fields without altering existing values',()=>{
+ const c=copy()
+ function removeCustom(obj){
+  if(obj&&typeof obj==='object'){
+   delete obj.customFields
+   for(const item of Object.values(obj))removeCustom(item)
+  }
+ }
+ removeCustom(c)
+ assert.deepEqual(validateContent(c,{stored:true}),{data:defaultContent,errors:[]})
+ assert.deepEqual(validateContent(c),validateContent(defaultContent))
+})
+test('custom details and social links survive save, preview and reorder while fixed fields remain',()=>{
+ const c=copy()
+ const field={label:'Languages',type:'text',value:'Sinhala\nEnglish'}
+ const link={label:'Behance',type:'link',value:'https://www.behance.net/example'}
+ const targets=[c.personalInfo,c.personalInfo.currentEmployment,c.aboutData,c.aboutData.pillars[0],c.skillsData,c.skillsData.designTools[0],c.skillsData.uxSkills[0],c.projectsData[0],c.experienceData[0],c.educationAndCertifications,c.educationAndCertifications.education[0],c.educationAndCertifications.certifications[0],c.educationAndCertifications.achievements[0]].filter(Boolean)
+ for(const target of targets)target.customFields=[field,link]
+ c.personalInfo.socialLinks.customFields=[link]
+ assert.deepEqual(validateContent(c).errors,[])
+ const saved=validateContent(c).data
+ assert.deepEqual(validateContent(JSON.parse(JSON.stringify(saved)),{stored:true}),{data:saved,errors:[]})
+ c.personalInfo.customFields.reverse()
+ assert.deepEqual(validateContent(c).data.personalInfo.customFields,[link,field])
+ c.personalInfo.customFields=[]
+ assert.deepEqual(validateContent(c).data.personalInfo.customFields,[])
+ assert.equal(saved.personalInfo.name,defaultContent.personalInfo.name)
+ assert.equal(saved.personalInfo.profileImage,defaultContent.personalInfo.profileImage)
+ assert.equal(Object.hasOwn(saved.seo,'customFields'),false)
+})
+test('custom fields reject malformed, duplicate, empty, oversize and unsafe link values',()=>{
+ for(const fields of [null,[{label:'',type:'text',value:'x'}],[{label:'x',type:'text',value:''}],[{label:'x',type:'html',value:'<script>'}],[{label:'x',type:'link',value:'javascript:alert(1)'}],[{label:'x',type:'link',value:'#'}],[{label:'x',type:'text',value:'x'.repeat(2001)}],[{label:'x',type:'text',value:'x'},{label:' X ',type:'text',value:'y'}],Array.from({length:21},(_,i)=>({label:'Field '+i,type:'text',value:'x'}))]){
+  const c=copy();c.personalInfo.customFields=fields
+  assert.ok(validateContent(c).errors.length)
+ }
+ const c=copy();c.personalInfo.socialLinks.customFields=[{label:'Text',type:'text',value:'invalid'}]
+ assert.ok(validateContent(c).errors.length)
+})
+test('custom text remains literal and unknown internal properties are discarded',()=>{
+ const c=copy()
+ c.personalInfo.customFields=[{label:'Field',type:'text',value:'<img src=x onerror=alert(1)>',extra:'ignored'}]
+ assert.deepEqual(validateContent(c).data.personalInfo.customFields,[{label:'Field',type:'text',value:'<img src=x onerror=alert(1)>'}])
+})

@@ -1,3 +1,4 @@
+import {CustomFields} from './CustomFields.jsx'
 import React, { useEffect } from 'react';
 import { X, Check, ArrowUpRight, BarChart3 } from 'lucide-react';
 import { FigmaIcon } from './Icons';
@@ -109,6 +110,7 @@ export default function ProjectModal({ project, onClose }) {
           ))}
         </div>
 
+        <CustomFields fields={project.customFields}/>
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-white/10">
           <button
