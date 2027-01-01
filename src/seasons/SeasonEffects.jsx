@@ -24,6 +24,17 @@ const colour=['#ffd18a','#9ddcff','#ffffff','#f5a9c9']
 function particleStyle(i,n){
  return {'--x':((i*137.508)%100)+'%','--delay':(-i*1.19)+'s','--drift':((i%5)-2)*32+'px','--duration':(8+(i*7)%10)+'s','--size':(3+(i*3)%8)+'px','--tone':colour[i%colour.length],'--i':i,'--n':n}
 }
+// Fine layered snow: evenly dispersed, with different falling speeds and
+// mostly tiny crystals instead of the older handful of large glowing circles.
+function snowStyle(i){
+ const close=i%9===0
+ const size=close?5.2+(i%4)*.6:2.1+((i*17)%29)/10
+ return {'--x':((i*137.508)%100)+'%','--delay':(-(i*2.71)%21)+'s','--drift':((i%7)-3)*18+'px','--duration':(11+(i*7)%13)+'s','--size':size+'px','--snow-alpha':close?.9:.42+(i%5)*.09,'--snow-spin':((i%5)-2)*28+'deg'}
+}
+function Snowfall({compact,intensity}){
+ const n=compact?(intensity==='high'?72:intensity==='medium'?58:48):intensity==='high'?108:intensity==='medium'?78:52
+ return <div className="fx-particles fx-snow">{Array.from({length:n},(_,i)=><i key={i} style={snowStyle(i)}/>)}</div>
+}
 function EffectWindow({mode,duration,repeat,children}){
  const [visible,setVisible]=useState(true)
  useEffect(()=>{
@@ -51,6 +62,7 @@ function SingleEffect({effect,season,compact,fixed}){
  if(effect==='year2027'&&cfg.route==='spark-write')content=<SparkWrittenYear src={yearArt} cfg={cfg} compact={compact} preview={!fixed}/>
  else if(CHARACTER_IDS.includes(effect))content=<CharacterFlyby src={effect==='custom'?season.assetUrl:effect==='sleigh'?santa:effect==='ghost'?ghost:yearArt} route={cfg.route} interval={cfg.repeat} travel={cfg.duration} trail={cfg.trail} accent={cfg.trailColor} position={cfg.position} size={cfg.size} compact={compact} speed={speed} mirror={effect==='sleigh'||effect==='ghost'} preview={!fixed} brightness={cfg.brightness} saturation={cfg.saturation} hue={cfg.hue}/>
  else if(effect==='fireworks')content=<RealFireworks accent={cfg.color} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={cfg.repeat} volleys={cfg.count} spacing={cfg.spacing} scale={cfg.scale} shape={cfg.shape} heartColor={cfg.heartColor}/>
+ else if(effect==='snow')content=<Snowfall compact={compact} intensity={cfg.intensity}/>
  else if(effect==='lanterns')content=<HangingLanterns count={Math.min(5,Math.ceil(count/4))} compact={compact}/>
  else if(effect==='moonlight')content=<div className="fx-moonlight"><span/></div>
  else if(effect==='heritage')content=<div className="fx-heritage-lights">{[0,1,2].slice(0,effective==='high'?3:effective==='medium'?2:1).map(n=><i key={n}/>)}</div>

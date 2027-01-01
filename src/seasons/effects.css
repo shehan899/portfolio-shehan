@@ -3,8 +3,11 @@
 .fx-contained{position:absolute;z-index:1}
 .fx-particles,.fx-bursts{position:absolute;inset:0}
 .fx-particles>i{position:absolute;display:block;left:var(--x);width:var(--size);height:var(--size);animation-delay:var(--delay);animation-duration:calc(var(--duration)*var(--fx-speed));animation-iteration-count:infinite;animation-timing-function:linear;will-change:transform,opacity}
-.fx-snow>i{top:-16px;border-radius:50%;background:#f5fcff;box-shadow:0 0 7px #bce5ff99;opacity:.7;animation-name:fx-snow-fall}
-@keyframes fx-snow-fall{0%{transform:translate3d(0,-2vh,0);opacity:0}12%{opacity:.85}100%{transform:translate3d(var(--drift),112vh,0);opacity:.15}}
+/* Six-branched paper-thin ice crystals with no circular glow or blur.
+   Mask geometry is a tiny original vector, reused for every flake. */
+.fx-snow>i{top:-10px;background:#f5fcff;opacity:var(--snow-alpha);animation-name:fx-snow-fall;--snow-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M12 6L9 3M12 6l3-3M12 18l-3 3M12 18l3 3'/%3E%3Cpath d='M12 2v20M12 6L9 3M12 6l3-3M12 18l-3 3M12 18l3 3' transform='rotate(60 12 12)'/%3E%3Cpath d='M12 2v20M12 6L9 3M12 6l3-3M12 18l-3 3M12 18l3 3' transform='rotate(120 12 12)'/%3E%3C/g%3E%3C/svg%3E");mask-image:var(--snow-mask);-webkit-mask-image:var(--snow-mask);mask-size:contain;-webkit-mask-size:contain;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-position:center;-webkit-mask-position:center}
+.fx-snow>i:nth-child(3n){mask-image:none;-webkit-mask-image:none;clip-path:polygon(50% 0%,62% 32%,94% 25%,76% 50%,94% 75%,62% 68%,50% 100%,38% 68%,6% 75%,24% 50%,6% 25%,38% 32%)}
+@keyframes fx-snow-fall{0%{transform:translate3d(0,-2vh,0) rotate(0);opacity:0}8%{opacity:var(--snow-alpha)}48%{transform:translate3d(calc(var(--drift)*-.4),52vh,0) rotate(calc(var(--snow-spin)*.4))}92%{opacity:var(--snow-alpha)}100%{transform:translate3d(var(--drift),108vh,0) rotate(var(--snow-spin));opacity:0}}
 .fx-petals>i{top:-22px;width:calc(var(--size)*2);height:calc(var(--size)*1.3);border-radius:80% 12% 70% 16%;background:linear-gradient(145deg,#ffe2a8,var(--fx-accent),#f18275);opacity:.8;animation-name:fx-petal-fall}
 @keyframes fx-petal-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112vh,0) rotate(450deg);opacity:0}}
 .fx-meteor>i{top:12%;width:96px;height:2px;border-radius:100%;background:linear-gradient(90deg,transparent,#d4edff,#fff);animation-name:fx-meteor-flight;animation-duration:calc(9s*var(--fx-speed) + var(--i)*1s)}
@@ -37,7 +40,7 @@
 .fx-contained .fx-flyby{animation-name:fx-preview-sleigh}
 .fx-contained .fx-asset.fx-fly{animation-name:fx-preview-asset}
 .fx-contained .fx-asset.fx-reverse{animation-name:fx-preview-reverse}
-@keyframes fx-preview-snow{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112cqh,0);opacity:0}}
+@keyframes fx-preview-snow{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}8%{opacity:var(--snow-alpha)}48%{transform:translate3d(calc(var(--drift)*-.4),52cqh,0) rotate(calc(var(--snow-spin)*.4))}92%{opacity:var(--snow-alpha)}100%{transform:translate3d(var(--drift),112cqh,0) rotate(var(--snow-spin));opacity:0}}
 @keyframes fx-preview-petals{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.8}100%{transform:translate3d(var(--drift),112cqh,0) rotate(450deg);opacity:0}}
 @keyframes fx-preview-sleigh{0%,60%{transform:translateX(-110%);opacity:0}62%{opacity:.9}96%,100%{transform:translateX(110cqw);opacity:0}}
 @keyframes fx-preview-asset{0%,60%{transform:translateX(-110%);opacity:0}64%{opacity:.9}96%,100%{transform:translateX(110cqw);opacity:0}}
@@ -80,7 +83,7 @@
 .fx-effect-layer .fx-bokeh>i{width:calc(var(--size)*6*var(--fx-effect-scale));height:calc(var(--size)*6*var(--fx-effect-scale))}
 .fx-effect-layer .fx-meteor>i{width:calc(96px*var(--fx-effect-scale));height:calc(2px*var(--fx-effect-scale))}
 .fx-effect-layer .fx-moonlight{width:calc(clamp(38px,6vw,85px)*var(--fx-effect-scale))}
-.fx-effect-layer .fx-snow>i{background:color-mix(in srgb,var(--fx-accent) 28%,#f5fcff)}
+.fx-effect-layer .fx-snow>i{background:color-mix(in srgb,var(--fx-accent) 14%,#f5fcff);width:min(calc(var(--size)*var(--fx-effect-scale)),8px);height:min(calc(var(--size)*var(--fx-effect-scale)),8px)}
 .fx-effect-layer .fx-meteor>i{background:linear-gradient(90deg,transparent,var(--fx-accent),#fff)}
 .fx-effect-layer .fx-moonlight>span{box-shadow:-8px 4px 0 -1px var(--fx-accent)}
 .fx-effect-layer .fx-oil-lamps>i{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--fx-accent) 28%,transparent),transparent 70%);animation-duration:calc(5s*var(--fx-speed));scale:var(--fx-effect-scale)}
@@ -89,14 +92,17 @@
 
 .fx-spark-written-year{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
-/* Anchored decorations: each paper lantern sways around its hanging cord. */
+/* Traditional faceted paper lanterns, anchored with a long layered tissue fringe. */
 .fx-hanging-lanterns{position:absolute;inset:0;overflow:hidden}
-.fx-koodu{position:absolute;top:0;left:var(--koodu-x);width:calc(clamp(36px,5.4vw,75px)*var(--fx-effect-scale)*var(--koodu-depth));transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite;opacity:.88}
-.fx-koodu-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 8px #ffcf7b33)}
-.fx-koodu-tassels{transform-origin:40px 111px;animation:fx-koodu-tassels calc(3.8s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
-@keyframes fx-koodu-sway{0%,100%{transform:translateX(-50%) rotate(-4deg)}50%{transform:translateX(-50%) rotate(5deg)}}
-@keyframes fx-koodu-tassels{0%,100%{transform:skewX(-5deg)}50%{transform:skewX(6deg)}}
-.fx-koodu-garland{position:absolute;top:0;width:min(19%,180px);height:auto;opacity:.78}
+.fx-fixed .fx-hanging-lanterns{top:calc(clamp(70px,9vh,94px) + env(safe-area-inset-top,0px))}
+.fx-koodu{position:absolute;top:0;--koodu-width:min(calc(clamp(72px,9.4vw,136px)*var(--fx-effect-scale)*var(--koodu-depth)),19%);width:var(--koodu-width);left:clamp(calc(var(--koodu-width)/2 + 4px),var(--koodu-x),calc(100% - var(--koodu-width)/2 - 4px));transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite;opacity:.91}
+.fx-koodu-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 7px #ffdf9233)}
+.fx-koodu-fringe{transform-origin:60px 132px;animation:fx-koodu-fringe calc(4.8s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
+@keyframes fx-koodu-sway{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(4deg)}}
+@keyframes fx-koodu-fringe{0%,100%{transform:skewX(-3deg) scaleY(.98)}50%{transform:skewX(4deg) scaleY(1.01)}}
+.fx-koodu-garland{position:absolute;top:0;width:min(20%,200px);height:auto;opacity:.78}
 .fx-koodu-garland-left{left:0}.fx-koodu-garland-right{right:0}
-.fx-contained .fx-koodu{width:calc(clamp(27px,7cqw,58px)*var(--fx-effect-scale)*var(--koodu-depth))}
-@media(max-width:600px){.fx-koodu{width:calc(clamp(31px,8vw,45px)*var(--fx-effect-scale)*var(--koodu-depth))}.fx-koodu-garland{width:25%}}
+.fx-contained .fx-koodu{--koodu-width:min(calc(min(11cqw,25cqh,82px)*var(--fx-effect-scale)*var(--koodu-depth)),19%,35cqh)}
+@media(max-width:900px){.fx-fixed .fx-hanging-lanterns{top:calc(68px + env(safe-area-inset-top,0px))}}
+@media(max-width:760px){.fx-koodu{--koodu-width:min(calc(clamp(64px,21vw,98px)*var(--fx-effect-scale)*var(--koodu-depth)),28%)}.fx-koodu-garland{width:29%}.fx-contained .fx-koodu{--koodu-width:min(calc(min(19cqw,25cqh,72px)*var(--fx-effect-scale)*var(--koodu-depth)),26%,35cqh)}}
+@media(max-height:520px) and (orientation:landscape){.fx-fixed .fx-hanging-lanterns{top:calc(54px + env(safe-area-inset-top,0px))}.fx-fixed .fx-koodu{--koodu-width:min(calc(clamp(64px,14vw,98px)*var(--fx-effect-scale)*var(--koodu-depth)),19%,27vh)}}
