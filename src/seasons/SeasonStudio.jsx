@@ -6,6 +6,8 @@ import {createPreviewEnvelope} from '../data/previewSession.js'
 import {defaultContent,validateContent} from '../data/contentModel.js'
 import {EFFECTS,PRESETS,FLIGHT_ROUTES,MAX_SEASONS,makeSeason,normalizeSeasons,scheduledSeason,seasonStatus,seasonTime,sriLankaInput,isSeasonPaused} from '../data/seasonalModel.js'
 import {resolveEffect,effectDefaults,CHARACTER_IDS} from '../data/effectModel.js'
+import {ART_PALETTES} from '../data/artworkPalette.js'
+import {useArtworkSource} from './useArtworkSource.js'
 import {EffectCanvas,SeasonGreeting} from './SeasonEffects.jsx'
 import {loadSeasonData,applySeasonData} from './seasonService.js'
 const demoAllowed=import.meta.env.DEV&&['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)
@@ -25,6 +27,17 @@ function RepeatInput({label,value,onChange,min=20}){
  const [unit,setUnit]=useState(value%60===0?'minutes':'seconds')
  const divisor=unit==='minutes'?60:1
  return <label className="ad-field"><span>{label}</span><div className="fx-repeat"><input aria-label={label+' interval'} type="number" min={min/divisor} max={3600/divisor} step={unit==='minutes'?'any':'1'} value={Number((value/divisor).toFixed(3))} onChange={e=>onChange(Math.round(Number(e.target.value)*divisor))}/><select aria-label={label+' unit'} value={unit} onChange={e=>setUnit(e.target.value)}><option value="seconds">Seconds</option><option value="minutes">Minutes</option></select></div><small>Repeat every {Math.floor(value/60)}m {value%60}s</small></label>
+}
+function ArtworkPalette({cfg,onChange}){
+ const src=useArtworkSource(cfg)
+ const fields=[['Primary chrome','palettePrimary'],['Secondary chrome','paletteSecondary'],['Metallic trim','paletteTrim']]
+ return <div className="fx-palette ad-wide">
+  <div className="fx-palette-preview"><img src={src} alt="2027 artwork colour preview" style={{filter:`brightness(${cfg.brightness}%) saturate(${cfg.saturation}%) hue-rotate(${cfg.hue}deg)`}}/></div>
+  <label className="ad-field"><span>2027 artwork style</span><select value={cfg.artVariant} onChange={e=>onChange({artVariant:e.target.value})}><option value="vibrant">Original cyan / pink / gold</option><option value="gold">Classic metallic gold</option><option value="custom">Custom colour combination</option></select></label>
+  <div className="fx-palette-presets">{ART_PALETTES.map(({name,colors})=><button type="button" className="fx-palette-choice" key={name} aria-pressed={cfg.artVariant==='custom'&&fields.every(([,key],i)=>cfg[key].toLowerCase()===colors[i].toLowerCase())} onClick={()=>onChange({artVariant:'custom',palettePrimary:colors[0],paletteSecondary:colors[1],paletteTrim:colors[2],hue:0,saturation:100,brightness:100})}><span aria-hidden="true">{colors.map((c,i)=><i key={i} style={{backgroundColor:c}}/>)}</span>{name}</button>)}</div>
+  {cfg.artVariant==='custom'&&<div className="fx-palette-colors">{fields.map(([label,key])=><label className="ad-field" key={key}>{label}<input type="color" value={cfg[key]} onChange={e=>onChange({[key]:e.target.value})}/></label>)}</div>}
+  <small>Choose a palette or mix your own three colours. Chrome shading and reflections are preserved.</small>
+ </div>
 }
 function EffectOptions({effect,season,onChange}){
  const id=effect.id,cfg=resolveEffect(season,id),character=CHARACTER_IDS.includes(id),fw=id==='fireworks'
@@ -47,7 +60,7 @@ function EffectOptions({effect,season,onChange}){
  {n('Opacity (%)','opacity',20,100)}
  {!character&&<>{color('Effect colour','color')}{sel('Intensity / density','intensity',[['low','Low'],['medium','Balanced'],['high','High (device adapts)']])}{n(fw?'Burst size (%)':'Effect size (%)','scale',50,160)}</>}
  {fw&&<>{n('Rockets per show','count',1,5)}{n('Launch separation (seconds)','spacing',1,3,.5)}{sel('Burst shape','shape',[['round','Classic spherical'],['mixed','Classic + heart sparks'],['heart','Heart-shaped sparks']])}{cfg.shape!=='round'&&color('Heart spark colour','heartColor')}</>}
- {character&&<>{id==='year2027'&&sel('2027 artwork style','artVariant',[['vibrant','Vibrant cyan / pink / gold'],['gold','Classic metallic gold']])}{sel('Movement / reveal','route',FLIGHT_ROUTES)}{sel('Vertical placement','position',[['top','Upper screen'],['middle','Middle screen'],['bottom','Lower screen']])}{n('Artwork size (px)','size',60,450)}{n('Brightness (%)','brightness',60,160)}{n('Colour saturation (%)','saturation',30,200)}{n('Hue shift (degrees)','hue',-180,180)}<label className="ad-check"><input type="checkbox" checked={cfg.trail} onChange={e=>update('trail',e.target.checked)}/> Optional path trace</label>{cfg.trail&&color('Trail colour','trailColor')}</>}
+ {character&&<>{id==='year2027'&&<ArtworkPalette cfg={cfg} onChange={patch=>onChange({...season,effectSettings:{...season.effectSettings,[id]:{...cfg,...patch}}})}/>}{sel('Movement / reveal','route',FLIGHT_ROUTES)}{sel('Vertical placement','position',[['top','Upper screen'],['middle','Middle screen'],['bottom','Lower screen']])}{n('Artwork size (px)','size',60,450)}{n('Brightness (%)','brightness',60,160)}{n('Colour saturation (%)','saturation',30,200)}{n('Hue shift (degrees)','hue',-180,180)}<label className="ad-check"><input type="checkbox" checked={cfg.trail} onChange={e=>update('trail',e.target.checked)}/> Optional path trace</label>{cfg.trail&&color('Trail colour','trailColor')}</>}
  </div><button className="ad-small" onClick={()=>onChange({...season,effectSettings:{...season.effectSettings,[id]:effectDefaults(season,id)}})}><RotateCcw size={14}/> Reset this effect</button></div>
  </details>
 }

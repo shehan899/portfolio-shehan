@@ -29,9 +29,9 @@
 @keyframes fx-asset-float{0%,50%{transform:translateY(10px);opacity:0}58%,90%{transform:translateY(-20px);opacity:.92}100%{transform:translateY(10px);opacity:0}}
 .fx-greeting{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.75rem 0;color:var(--fx-accent,#a9d8ff);max-width:100%;overflow-wrap:anywhere}
 .fx-greeting span{letter-spacing:.06em;font-size:clamp(.85rem,2vw,1.05rem);font-weight:600}
-.fx-greeting button{color:inherit;background:#07101a99;border:1px solid currentColor;border-radius:999px;padding:5px 10px;min-height:32px;font-size:11px;text-decoration:none}
-@media(prefers-reduced-motion:reduce){.fx-layer,.fx-greeting button{display:none!important}}
-@media print{.fx-layer,.fx-greeting button{display:none!important}}
+.hero-copy > .fx-greeting{margin:0 0 1rem;max-width:100%;padding:0 0 .55rem;border-bottom:1px solid color-mix(in srgb,var(--fx-accent) 45%,transparent)}
+@media(prefers-reduced-motion:reduce){.fx-layer{display:none!important}}
+@media print{.fx-layer{display:none!important}}
 
 .fx-asset.fx-position-top{top:16%}.fx-asset.fx-position-middle{top:42%}.fx-asset.fx-position-bottom{top:73%}
 

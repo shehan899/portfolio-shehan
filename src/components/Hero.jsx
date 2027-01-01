@@ -43,8 +43,8 @@ function Hero({ onOpenCV,seasonalGreeting }) {
         fetchPriority="high"
       />
       <div className="wrap hero-copy">
-        <div className="availability">{info.availability}</div>
         {seasonalGreeting}
+        <div className="availability">{info.availability}</div>
         <h1>
           {info.brandName.split(" ").slice(0,-1).join(" ")}
           <br />

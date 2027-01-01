@@ -25,7 +25,6 @@ function isBackForwardNavigation() {
 
 export default function App() {
   const season=useActiveSeason(usePublishedSeasons())
-  const [pauseEffects,setPauseEffects]=useState(false)
   const [project, setProject] = useState(null)
   const [cv, setCV] = useState(false)
   const [intro, setIntro] = useState(
@@ -103,7 +102,7 @@ export default function App() {
         <Environment />
         <Navbar />
         <main>
-          <Hero onOpenCV={openCV} seasonalGreeting={<SeasonGreeting season={season} paused={pauseEffects} onToggle={()=>setPauseEffects(v=>!v)}/>}/>
+          <Hero onOpenCV={openCV} seasonalGreeting={<SeasonGreeting season={season}/>}/>
           <About />
           <Skills />
           <Experience />
@@ -112,7 +111,7 @@ export default function App() {
           <Contact />
         </main>
         <Footer onNavigate={handleNavigate} onOpenCV={openCV} />
-        <EffectCanvas season={season} fixed paused={pauseEffects||intro||!!project||cv}/>
+        <EffectCanvas season={season} fixed paused={intro||!!project||cv}/>
         <CosmicSignal suspended={intro||!!project||cv} />
         {intro && (
           <button type="button" className="skip" onClick={() => setIntro(false)}>

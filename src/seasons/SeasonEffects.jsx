@@ -4,8 +4,7 @@ import CharacterFlyby from './CharacterFlyby.jsx'
 import {resolveEffect,normalizeEffectSettings,CHARACTER_IDS} from '../data/effectModel.js'
 import santa from '../assets/seasonal/santa-sleigh.webp'
 import ghost from '../assets/seasonal/moonlit-ghost.webp'
-import yearArt from '../assets/seasonal/year-2027-vibrant.webp'
-import goldYearArt from '../assets/seasonal/year-2027.webp'
+import {useArtworkSource} from './useArtworkSource.js'
 import './effects.css'
 
 function useMotion(){
@@ -41,12 +40,13 @@ function EffectWindow({mode,duration,repeat,children}){
 }
 function SingleEffect({effect,season,compact,fixed}){
  const cfg=resolveEffect(season,effect)
+ const yearArt=useArtworkSource(cfg,effect==='year2027')
  if(normalizeEffectSettings({[effect]:cfg},season,[effect]).errors.length)return null
  const effective=compact?'low':cfg.intensity
  const count=effective==='high'?24:effective==='medium'?16:9
  const speed=cfg.speed==='slow'?1.4:cfg.speed==='fast'?.75:1
  let content
- if(CHARACTER_IDS.includes(effect))content=<CharacterFlyby src={effect==='custom'?season.assetUrl:effect==='sleigh'?santa:effect==='ghost'?ghost:cfg.artVariant==='gold'?goldYearArt:yearArt} route={cfg.route} interval={cfg.repeat} travel={cfg.duration} trail={cfg.trail} accent={cfg.trailColor} position={cfg.position} size={cfg.size} compact={compact} speed={speed} mirror={effect==='sleigh'||effect==='ghost'} preview={!fixed} brightness={cfg.brightness} saturation={cfg.saturation} hue={cfg.hue}/>
+ if(CHARACTER_IDS.includes(effect))content=<CharacterFlyby src={effect==='custom'?season.assetUrl:effect==='sleigh'?santa:effect==='ghost'?ghost:yearArt} route={cfg.route} interval={cfg.repeat} travel={cfg.duration} trail={cfg.trail} accent={cfg.trailColor} position={cfg.position} size={cfg.size} compact={compact} speed={speed} mirror={effect==='sleigh'||effect==='ghost'} preview={!fixed} brightness={cfg.brightness} saturation={cfg.saturation} hue={cfg.hue}/>
  else if(effect==='fireworks')content=<RealFireworks accent={cfg.color} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={cfg.repeat} volleys={cfg.count} spacing={cfg.spacing} scale={cfg.scale} shape={cfg.shape} heartColor={cfg.heartColor}/>
  else if(effect==='moonlight')content=<div className="fx-moonlight"><span/></div>
  else if(effect==='heritage')content=<div className="fx-heritage-lights">{[0,1,2].slice(0,effective==='high'?3:effective==='medium'?2:1).map(n=><i key={n}/>)}</div>
@@ -63,10 +63,10 @@ export function EffectCanvas({season,paused=false,fixed=false}){
  if(!season||paused||reduced||!visible)return null
  return <div className={'fx-layer '+(fixed?'fx-fixed':'fx-contained')} aria-hidden="true">{season.effects.map(effect=><SingleEffect key={season.id+effect} effect={effect} season={season} compact={compact} fixed={fixed}/>)}{season.assetUrl&&<SingleEffect effect="custom" key={season.id+'custom'} season={season} compact={compact} fixed={fixed}/>}</div>
 }
-export function SeasonGreeting({season,paused,onToggle}){
- if(!season)return null
+// Public greetings are informational only; the owner controls the schedule.
+export function SeasonGreeting({season}){
+ if(!season?.message)return null
  return <div className="fx-greeting" style={{'--fx-accent':season.accent}}>
-  {season.message&&<span>{season.message}</span>}
-  {onToggle&&(season.effects.length>0||season.assetUrl)&&<button type="button" aria-pressed={paused} onClick={onToggle}>{paused?'Show effects':'Pause effects'}</button>}
+  <span>{season.message}</span>
  </div>
 }
