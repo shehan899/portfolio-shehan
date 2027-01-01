@@ -1,65 +1,85 @@
-import {useId} from 'react'
+import {useEffect,useId,useRef,useState} from 'react'
+import {planLanternPairs} from './lanternPlacement.js'
 
-// Original vector construction of a Sri Lankan atapattam. The illuminated
-// diamond face and contrasting triangular paper panels form its faceted body;
-// long, individually shaped tissue-paper ribbons hang from the bottom seam.
-function PaperLantern({index,position}){
- const uid=useId(),paper=uid+'-paper',side=uid+'-side',fringe=uid+'-fringe',glow=uid+'-glow'
+const CLASSIC=['#1EAEF2','#F23A48','#FFE638','#25CC95','#A25AF1','#FF803B']
+// Faceted, illuminated paper Atapattam with plain coloured faces and a long
+// moving tissue fringe, inspired by Sri Lankan handmade festival decorations.
+function PaperLantern({index,tone,small=false}){
+ const uid=useId(),face=uid+'-face',edge=uid+'-edge',ribbon=uid+'-ribbon',glow=uid+'-glow'
  const url=id=>'url(#'+id+')'
- const ribbon=i=>{
-  const x=25+i*4.2, end=274+(i%5)*5+(i%2)*9, bend=(i%3-1)*3, width=3+(i%4)*.18
-  return `M${x} 129 C${x-1} 157 ${x+2} 175 ${x+bend} 194 C${x+bend+4} 218 ${x+bend-4} ${end-19} ${x+bend+2} ${end} L${x+bend+2+width} ${end-1} C${x+bend-4+width} ${end-19} ${x+bend+4+width} 218 ${x+bend+width} 194 C${x+2+width} 175 ${x-1+width} 157 ${x+width} 129Z`
+ const strand=i=>{
+  const x=25+i*3.08,end=269+(i%5)*7+(i%2)*12,bend=(i%5-2)*4,width=1.9+(i%4)*.2
+  return `M${x} 110 C${x-2} 143 ${x+4} 168 ${x+bend} 199 C${x+bend+6} 225 ${x+bend-6} ${end-23} ${x+bend+4} ${end} L${x+bend+4+width} ${end-1} C${x+bend-6+width} ${end-23} ${x+bend+6+width} 225 ${x+bend+width} 199 C${x+4+width} 168 ${x-2+width} 143 ${x+width} 110Z`
  }
- return <div className="fx-koodu" style={{'--koodu-x':position+'%','--koodu-delay':(-index*1.83)+'s','--koodu-duration':(6.4+index*.6)+'s','--koodu-depth':index%2===0?1:.84}}>
+ return <div className={'fx-koodu '+(small?'fx-koodu-small':'')} style={{'--koodu-tone':tone,'--koodu-delay':(-index*1.27)+'s','--koodu-duration':(5.5+(index%4)*.53)+'s'}}>
   <svg viewBox="0 0 120 314" className="fx-koodu-art" aria-hidden="true">
    <defs>
-    <radialGradient id={paper} cx="48%" cy="45%" r="72%"><stop stopColor="#fffdf6"/><stop offset=".43" stopColor="#fff4dc"/><stop offset=".76" stopColor="color-mix(in srgb,var(--fx-accent) 36%,#fff5de)"/><stop offset="1" stopColor="color-mix(in srgb,var(--fx-accent) 72%,#a37743)"/></radialGradient>
-    <linearGradient id={side} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,var(--fx-accent) 35%,#ffffec)"/><stop offset=".45" stopColor="var(--fx-accent)"/><stop offset="1" stopColor="color-mix(in srgb,var(--fx-accent) 63%,#483521)"/></linearGradient>
-    <linearGradient id={fringe} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff0c4"/><stop offset=".26" stopColor="#fff8ed"/><stop offset=".69" stopColor="#fff4d7"/><stop offset=".76" stopColor="color-mix(in srgb,var(--fx-accent) 58%,#fff6dd)"/><stop offset="1" stopColor="var(--fx-accent)"/></linearGradient>
-    <radialGradient id={glow}><stop stopColor="#fff1b9" stopOpacity=".26"/><stop offset=".5" stopColor="var(--fx-accent)" stopOpacity=".13"/><stop offset="1" stopColor="var(--fx-accent)" stopOpacity="0"/></radialGradient>
+    <radialGradient id={face} cx="47%" cy="44%" r="73%"><stop stopColor="color-mix(in srgb,var(--koodu-tone) 63%,#fff)"/><stop offset=".50" stopColor="var(--koodu-tone)"/><stop offset="1" stopColor="color-mix(in srgb,var(--koodu-tone) 67%,#102133)"/></radialGradient>
+    <linearGradient id={edge} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,var(--koodu-tone) 82%,#fff)"/><stop offset=".58" stopColor="var(--koodu-tone)"/><stop offset="1" stopColor="color-mix(in srgb,var(--koodu-tone) 59%,#0b1020)"/></linearGradient>
+    <linearGradient id={ribbon} x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--koodu-tone)"/><stop offset=".34" stopColor="color-mix(in srgb,var(--koodu-tone) 82%,#fff)"/><stop offset=".65" stopColor="var(--koodu-tone)"/><stop offset="1" stopColor="color-mix(in srgb,var(--koodu-tone) 60%,#142033)"/></linearGradient>
+    <radialGradient id={glow}><stop stopColor="var(--koodu-tone)" stopOpacity=".25"/><stop offset="1" stopColor="var(--koodu-tone)" stopOpacity="0"/></radialGradient>
    </defs>
-   {/* Twine bridle hangs from a fixed point; all paper is supported by its frame. */}
-   <path d="M60 0V14M60 14 34 43M60 14 87 43" fill="none" stroke="#efdfc0" strokeOpacity=".75" strokeWidth=".85"/>
-   <ellipse cx="60" cy="88" rx="60" ry="65" fill={url(glow)}/>
-   <g className="fx-koodu-fringe" fill={url(fringe)}>
-    {Array.from({length:17},(_,i)=><path key={i} d={ribbon(i)} opacity={i%3===0?.78:.94}/>)}
-    <path d="M24 132Q22 155 21 163M94 132Q96 155 97 163" fill="none" stroke="#fff4d8" strokeWidth="1.4"/>
+   <path d="M60 0V9M60 9 32 31M60 9 88 31" stroke="#cfbda1" strokeOpacity=".52" strokeWidth=".8" fill="none"/>
+   <ellipse cx="60" cy="70" rx="60" ry="57" fill={url(glow)}/>
+   <g className="fx-koodu-fringe" fill={url(ribbon)}>
+    {Array.from({length:24},(_,i)=><path key={i} d={strand(i)} opacity={i%4===0?.64:i%3===0?.82:1}/>)}
    </g>
-   {/* Octagonal silhouette, square diamond face and folded triangular faces. */}
-   <path d="M34 43H86L112 68V105L86 132H34L8 105V68Z" fill={url(side)} stroke="#fff1cd" strokeWidth="1.1"/>
-   <path d="M34 43 60 43 18 88 8 68Z" fill="#fff4d2" opacity=".58"/>
-   <path d="M60 43 86 43 112 68 102 88Z" fill="#160b13" opacity=".22"/>
-   <path d="M8 105 18 88 60 132 34 132Z" fill="#160b13" opacity=".2"/>
-   <path d="M102 88 112 105 86 132 60 132Z" fill="#fff2d0" opacity=".36"/>
-   <path d="M60 43 102 88 60 132 18 88Z" fill={url(paper)} stroke="var(--fx-accent)" strokeWidth="3.1" strokeLinejoin="round"/>
-   <path d="M60 48 97 88 60 127 23 88Z" fill="none" stroke="#fffef5" strokeWidth=".75" strokeOpacity=".76"/>
-   <path d="M34 43 18 88 34 132M86 43 102 88 86 132M8 68 18 88 8 105M112 68 102 88 112 105" fill="none" stroke="color-mix(in srgb,var(--fx-accent) 74%,#35221f)" strokeWidth=".85" strokeOpacity=".76"/>
-   {/* Cut-paper rosette with fine embossed-looking borders, not a repeated logo. */}
-   <g transform="translate(60 88)" fill="var(--fx-accent)" opacity=".77">
-    {Array.from({length:8},(_,i)=><path key={i} transform={`rotate(${i*45})`} d="M0-4 Q-7-10 0-22 Q7-10 0-4Z"/>)}
-    <circle r="5" fill="#fff6d4" stroke="var(--fx-accent)" strokeWidth="1.5"/>
-    <circle r="24" fill="none" stroke="var(--fx-accent)" strokeWidth=".6" strokeDasharray="1.5 2.6"/>
+   <g className="fx-koodu-side-fringe" fill="none" stroke="var(--koodu-tone)" strokeOpacity=".85" strokeWidth="1.15" strokeLinecap="round">
+    {Array.from({length:5},(_,i)=><path key={i} d={`M${20+i*1.7} 81Q${12-i} 145 ${10+i*2} ${194+i*13}T${3+i*3} ${262+i*7} M${100-i*1.7} 81Q${108+i} 145 ${110-i*2} ${194+i*13}T${117-i*3} ${262+i*7}`}/>)}
    </g>
-   <g fill="none" stroke="#fff7dd" strokeWidth=".6" opacity=".74">
-    <path d="M35 48 48 48 23 75ZM85 48 72 48 97 75ZM35 127 48 127 23 101ZM85 127 72 127 97 101Z"/>
-   </g>
-   <path d="M34 132H86L91 136H29Z" fill="var(--fx-accent)" stroke="#fff0c6" strokeWidth=".6"/>
-   <path d="M30 136H90" stroke="#fffce6" strokeWidth="1.1" strokeDasharray="1.5 1.5"/>
+   <path d="M32 31H88L115 66 95 112H25L5 66Z" fill={url(edge)} stroke="color-mix(in srgb,var(--koodu-tone) 78%,#fff)" strokeWidth=".9"/>
+   <path d="M32 31 60 31 17 66 5 66Z" fill="#fff" opacity=".17"/>
+   <path d="M60 31 88 31 115 66 103 66Z" fill="#07121d" opacity=".12"/>
+   <path d="M5 66 17 66 60 112 25 112Z" fill="#080c17" opacity=".18"/>
+   <path d="M103 66 115 66 95 112 60 112Z" fill="#fff" opacity=".12"/>
+   <path d="M60 31 103 66 60 112 17 66Z" fill={url(face)} stroke="color-mix(in srgb,var(--koodu-tone) 68%,#09182b)" strokeWidth="1.25" strokeLinejoin="round"/>
+   <path d="M32 31 17 66 25 112M88 31 103 66 95 112M5 66 17 66M115 66 103 66" stroke="color-mix(in srgb,var(--koodu-tone) 59%,#142039)" strokeOpacity=".7" strokeWidth=".7" fill="none"/>
+   <path d="M25 112H95" stroke="var(--koodu-tone)" strokeWidth="1.6"/>
   </svg>
  </div>
 }
-function Garland({side}){
- return <svg className={'fx-koodu-garland fx-koodu-garland-'+side} viewBox="0 0 160 30" aria-hidden="true">
-  <path d="M0 2Q80 36 160 2" fill="none" stroke="#e8c891" strokeOpacity=".56" strokeWidth=".65"/>
-  {Array.from({length:7},(_,i)=><path key={i} d={`M${12+i*22} ${5+16*Math.sin((i+0.5)*Math.PI/7)}l5 9 5-9Z`} fill={['#f8db83','#fff2d0','var(--fx-accent)'][i%3]} fillOpacity=".73"/>)}
- </svg>
+function occupied(box,fixed){
+ const root=fixed?document.querySelector('.site'):box.closest('.fx-preview')
+ if(!root)return []
+ const selectors=fixed?'.site > header, main h1, main h2, main h3, main p, main .availability, main .fx-greeting, main .actions, main dl, main a, main button, main input, main textarea, .signal, .orbi-roamer, footer':'.fx-preview-text'
+ const frame=box.getBoundingClientRect(),obstacles=[]
+ for(const elem of root.querySelectorAll(selectors)){
+  const b=elem.getBoundingClientRect()
+  if(!b.width||!b.height||b.bottom<frame.top||b.top>frame.bottom||b.right<frame.left||b.left>frame.right)continue
+  const textOnly=elem.matches('h1,h2,h3,p,.availability,.fx-greeting')
+  const range=textOnly?document.createRange():null
+  if(range)range.selectNodeContents(elem)
+  const rects=range?[...range.getClientRects()]:[b]
+  for(const r of rects)if(r.width&&r.height)obstacles.push({x:r.left-frame.left-5,y:r.top-frame.top-5,width:r.width+10,height:r.height+10})
+ }
+ return obstacles
 }
-export default function HangingLanterns({count,compact}){
- // Leave the center and navigation free: two larger lanterns on narrow devices,
- // a cluster above the right-side artwork on desktop.
- const positions=compact?[91,70]:[94,81,68,55,42]
- return <div className="fx-hanging-lanterns" aria-hidden="true">
-  {positions.slice(0,Math.min(count,positions.length)).map((position,index)=><PaperLantern key={position} index={index} position={position}/>)}
-  <Garland side="left"/><Garland side="right"/>
+export default function HangingLanterns({pairCount,compact,fixed,scale=100,palette='classic',color='#1EAEF2',color2='#F23A48',color3='#FFE638'}){
+ const holder=useRef(null),[layout,setLayout]=useState([])
+ const tones=palette==='custom'?[color,color2,color3]:CLASSIC
+ useEffect(()=>{
+  const box=holder.current;if(!box)return
+  let timer=0,disposed=false
+  const measure=()=>{
+   if(disposed)return
+   const {width,height}=box.getBoundingClientRect()
+   const header=fixed?document.querySelector('.site > header')?.getBoundingClientRect():null
+   const top=header?Math.max(0,header.bottom-box.getBoundingClientRect().top):0
+   const next=planLanternPairs({width,height,count:pairCount,compact,preview:!fixed,top,scale:scale/100,blocked:occupied(box,fixed)})
+   setLayout(old=>JSON.stringify(old)===JSON.stringify(next)?old:next)
+  }
+  const queue=()=>{if(disposed)return;clearTimeout(timer);timer=setTimeout(measure,180)}
+  measure()
+  const observer=new ResizeObserver(queue);observer.observe(box)
+  window.addEventListener('resize',queue);if(fixed)window.addEventListener('scroll',queue,{passive:true})
+  document.fonts?.ready.then(queue)
+  return()=>{disposed=true;clearTimeout(timer);observer.disconnect();window.removeEventListener('resize',queue);window.removeEventListener('scroll',queue)}
+ },[pairCount,compact,fixed,scale])
+ return <div className="fx-hanging-lanterns" ref={holder} aria-hidden="true">
+  {layout.map((pair,i)=><div className="fx-koodu-pair" key={i} style={{left:pair.x,top:pair.y,width:pair.width,'--pair-size':pair.size+'px',opacity:pair.opacity}}>
+   <svg className="fx-koodu-tie" viewBox="0 0 150 18" preserveAspectRatio="none"><path d="M75 0L37 13M75 0L115 13" fill="none" stroke="#d2c5a5" strokeWidth=".65" strokeOpacity=".63"/></svg>
+   <PaperLantern index={i*2} tone={tones[i*2%tones.length]}/>
+   <PaperLantern index={i*2+1} tone={tones[(i*2+1)%tones.length]} small/>
+  </div>)}
  </div>
 }

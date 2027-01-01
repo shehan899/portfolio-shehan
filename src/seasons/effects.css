@@ -92,19 +92,17 @@
 
 .fx-spark-written-year{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
-/* Traditional faceted paper lanterns, anchored with a long layered tissue fringe. */
-.fx-hanging-lanterns{position:absolute;inset:0;overflow:hidden}
-.fx-fixed .fx-hanging-lanterns{top:calc(clamp(70px,9vh,94px) + env(safe-area-inset-top,0px))}
-.fx-koodu{position:absolute;top:0;--koodu-width:min(calc(clamp(72px,9.4vw,136px)*var(--fx-effect-scale)*var(--koodu-depth)),19%);width:var(--koodu-width);left:clamp(calc(var(--koodu-width)/2 + 4px),var(--koodu-x),calc(100% - var(--koodu-width)/2 - 4px));transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite;opacity:.91}
-.fx-koodu-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 7px #ffdf9233)}
-.fx-koodu-fringe{transform-origin:60px 132px;animation:fx-koodu-fringe calc(4.8s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
-@keyframes fx-koodu-sway{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(4deg)}}
-@keyframes fx-koodu-fringe{0%,100%{transform:skewX(-3deg) scaleY(.98)}50%{transform:skewX(4deg) scaleY(1.01)}}
-.fx-koodu-garland{position:absolute;top:0;width:min(20%,200px);height:auto;opacity:.78}
-.fx-koodu-garland-left{left:0}.fx-koodu-garland-right{right:0}
-.fx-contained .fx-koodu{--koodu-width:min(calc(min(11cqw,25cqh,82px)*var(--fx-effect-scale)*var(--koodu-depth)),19%,35cqh)}
-@media(max-width:900px){.fx-fixed .fx-hanging-lanterns{top:calc(68px + env(safe-area-inset-top,0px))}}
-@media(max-width:760px){.fx-koodu{--koodu-width:min(calc(clamp(64px,21vw,98px)*var(--fx-effect-scale)*var(--koodu-depth)),28%)}.fx-koodu-garland{width:29%}.fx-contained .fx-koodu{--koodu-width:min(calc(min(19cqw,25cqh,72px)*var(--fx-effect-scale)*var(--koodu-depth)),26%,35cqh)}}
-@media(max-height:520px) and (orientation:landscape){.fx-fixed .fx-hanging-lanterns{top:calc(54px + env(safe-area-inset-top,0px))}.fx-fixed .fx-koodu{--koodu-width:min(calc(clamp(64px,14vw,98px)*var(--fx-effect-scale)*var(--koodu-depth)),19%,27vh)}}
+/* Vivid paper lantern pairs hang from a shared cord in available screen space. */
+.fx-hanging-lanterns{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fx-koodu-pair{position:absolute;display:flex;align-items:flex-start;justify-content:center;gap:8px;padding-top:12px;transition:left .65s ease,top .65s ease,opacity .35s;pointer-events:none}
+.fx-koodu-tie{position:absolute;left:0;top:0;width:100%;height:18px}
+.fx-koodu{position:relative;flex:none;width:var(--pair-size);transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
+.fx-koodu-small{width:calc(var(--pair-size)*.86);margin-top:8px}
+.fx-koodu-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--koodu-tone) 35%,transparent))}
+.fx-koodu-fringe{transform-origin:60px 110px;animation:fx-koodu-fringe calc(4.8s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
+.fx-koodu-side-fringe{transform-origin:60px 81px;animation:fx-koodu-side-fringe calc(5.6s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
+@keyframes fx-koodu-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes fx-koodu-fringe{0%,100%{transform:skewX(-5deg) scaleY(.98)}50%{transform:skewX(6deg) scaleY(1.02)}}
+@keyframes fx-koodu-side-fringe{0%,100%{transform:skewX(-8deg)}50%{transform:skewX(7deg)}}
 
 .fx-sleigh-wake{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}

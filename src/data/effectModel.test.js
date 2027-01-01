@@ -102,3 +102,12 @@ test('Santa uses a slower default crossing without overriding a custom travel du
  assert.equal(resolveEffect(s,'sleigh').duration,9)
  assert.deepEqual(normalizeSeasons([s]).errors,[])
 })
+
+test('paper lanterns use a traditional multicolour palette with independently editable colours',()=>{
+ const s=sample();s.effects=['lanterns']
+ assert.equal(resolveEffect(s,'lanterns').lanternPalette,'classic')
+ s.effectSettings.lanterns={lanternPalette:'custom',color:'#1EAEF2',lanternColor2:'#FF0000',lanternColor3:'#FFFF00'}
+ const checked=normalizeSeasons([s]);assert.deepEqual(checked.errors,[])
+ assert.equal(resolveEffect(checked.data[0],'lanterns').lanternColor3,'#FFFF00')
+ assert.ok(normalizeEffectSettings({lanterns:{lanternColor2:'url(bad)'}},s,s.effects).errors.length)
+})
