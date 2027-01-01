@@ -7,7 +7,7 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
   const box=holder.current,img=sprite.current,line=path.current,halo=glow.current,vector=svg.current
   if(!box||!img||!line||!halo||!vector)return
   let raf=0,previous=0,start=0,length=1,w=1,h=1
-  const duration=Math.min(interval-2,travel*speed)*1000,period=interval*1000
+  const duration=Math.min(interval-2,travel)*1000,period=interval*1000
   function resize(){
    const bounds=box.getBoundingClientRect();w=Math.max(1,bounds.width);h=Math.max(1,bounds.height)
    const width=Math.min(size,compact?w*.43:w*.28)
@@ -28,7 +28,7 @@ export default function CharacterFlyby({src,route='fly',interval=34,travel=11,tr
    // Let the hero load and keep the effect visible only for its short flyby.
    const delay=preview?300:1250
    const time=elapsed-delay
-   const p=Math.max(0,Math.min(1,time/duration))
+   const p=Math.pow(Math.max(0,Math.min(1,time/duration)),speed)
    if(route==='reveal'){
     // A slow, restrained dimensional reveal, not a traced flight path.
     const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
