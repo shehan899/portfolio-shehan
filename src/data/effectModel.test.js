@@ -81,3 +81,16 @@ test('non-New-Year legacy fireworks are round by default and explicit shape sele
  s.effectSettings.fireworks={shape:'heart'}
  assert.equal(resolveEffect(s,'fireworks').shape,'heart')
 })
+
+test('sleigh snow wake defaults on for legacy records and stays independently customizable',()=>{
+ const s=sample();s.effects=['sleigh','snow']
+ s.effectSettings={sleigh:{route:'wave',repeat:60}}
+ let data=normalizeSeasons([s]);assert.deepEqual(data.errors,[])
+ assert.equal(resolveEffect(data.data[0],'sleigh').wakeEnabled,true)
+ s.effectSettings.sleigh={...s.effectSettings.sleigh,wakeEnabled:false,wakeColor:'#E8D8FF',intensity:'high'}
+ data=normalizeSeasons([s]);assert.deepEqual(data.errors,[])
+ assert.equal(resolveEffect(data.data[0],'sleigh').wakeEnabled,false)
+ assert.equal(resolveEffect(data.data[0],'sleigh').wakeColor,'#E8D8FF')
+ assert.equal(resolveEffect(data.data[0],'snow').wakeEnabled,undefined)
+ assert.ok(normalizeEffectSettings({sleigh:{wakeColor:'url(invalid)'}},s,s.effects).errors.length)
+})
