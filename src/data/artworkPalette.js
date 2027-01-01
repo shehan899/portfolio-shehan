@@ -1,3 +1,4 @@
+import {gradientSpec,gradientPosition} from './gradientPalette.js'
 // Recolour only the original chrome artwork's cyan, magenta and gold regions.
 // Retain alpha, neutral highlights, shadows and the original surface shading.
 export const ART_PALETTES=[
@@ -35,6 +36,26 @@ export function recolorArtwork(pixels,colors){
   for(let j=1;j<3;j++)if(Math.abs(delta(h,bands[j]))<Math.abs(delta(h,bands[band])))band=j
   const [th,ts,tv]=targets[band]
   const mapped=rgb(wrap(th+delta(h,bands[band])*.28),clamp(s*ts/.85),clamp(v*(.65+.35*tv)))
+  for(let j=0;j<3;j++)pixels[i+j]=Math.round(pixels[i+j]*(1-weight)+mapped[j]*weight)
+ }
+ return pixels
+}
+
+// Apply a true spatial gradient to the chrome while retaining its lighting/alpha.
+export function recolorGradient(pixels,width,height,cfg){
+ const spec=gradientSpec(cfg),stops=spec.colors.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
+ const midpoint=spec.middle/100
+ for(let i=0;i<pixels.length;i+=4){
+  if(!pixels[i+3])continue
+  const [,s,v]=hsv(pixels[i],pixels[i+1],pixels[i+2])
+  const index=i/4,t=gradientPosition(index%width/Math.max(1,width-1),Math.floor(index/width)/Math.max(1,height-1),spec)
+  const q=t<=midpoint?t/midpoint:(t-midpoint)/(1-midpoint)
+  const a=t<=midpoint?stops[0]:stops[1],b=t<=midpoint?stops[1]:stops[2]
+  const target=a.map((c,j)=>c+(b[j]-c)*q)
+  const [th,ts,tv]=hsv(...target)
+  const weight=clamp((s-.05)/.26)
+  if(weight===0||v<.02)continue
+  const mapped=rgb(th,clamp(ts*s/.85),clamp(v*(.65+.35*tv)))
   for(let j=0;j<3;j++)pixels[i+j]=Math.round(pixels[i+j]*(1-weight)+mapped[j]*weight)
  }
  return pixels

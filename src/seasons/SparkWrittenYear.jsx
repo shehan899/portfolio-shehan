@@ -13,7 +13,7 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
   const art=chrome.getContext('2d'),m=mask.getContext('2d')
   if(!art||!m)return
   const img=new Image();img.src=src
-  const typography=artVariant==='elegant'||artVariant==='minimal'
+  const typography=artVariant==='script'||artVariant==='elegant'||artVariant==='minimal'
   const traces=typography?TYPE_TRACES:DIGIT_TRACES
   const palette=typography?[color,trailColor,'#fff0cd','#fff9e7','#c4e9ff']:[color,trailColor,'#ffdfab','#fff6d9','#9ceaff']
   let frame=0,start=0,last=0,cycle=-1,w=1,h=1,aw=1,ah=1,left=0,top=0,particles=[],tip=null,fired=0

@@ -42,3 +42,6 @@
 .fx-palette-choice>span{display:flex;gap:4px}.fx-palette-choice i{flex:1;min-width:0;height:14px;border-radius:4px}
 .fx-palette small{font-size:12px;color:#a4bacb}
 @media(max-width:530px){.fx-palette-presets,.fx-palette-colors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.fx-gradient-swatch{height:32px;border-radius:8px;border:1px solid #5a6c79}
+.fx-palette input[type=range]{width:100%;min-width:0;accent-color:#9bdff7}
