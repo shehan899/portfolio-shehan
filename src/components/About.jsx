@@ -1,18 +1,19 @@
 import { memo } from 'react'
-import { aboutData as about, personalInfo } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 import { MapPin } from 'lucide-react'
 
 function About() {
+  const {aboutData:about, personalInfo}=usePortfolio()
   return (
     <section id="about" className="wrap chapter">
       <div className="bio">
         <figure>
           <img
-            src="./orbit/shehan.webp"
+            src={personalInfo.profileImage || "./orbit/shehan.webp"}
             width="960"
             height="1280"
             decoding="async"
-            alt="Shehan Kavinda wearing a navy suit and glasses"
+            alt={personalInfo.profileImageAlt}
             loading="lazy"
           />
           <figcaption>
@@ -49,6 +50,7 @@ function About() {
           </article>
         ))}
       </div>
+    {about.gallery.length>0&&<div className="work" aria-label="Photo gallery">{about.gallery.filter(Boolean).map((src,i)=><img key={i} src={src} alt={personalInfo.brandName+" gallery photo "+(i+1)} loading="lazy" style={{width:"100%",maxHeight:"22rem",objectFit:"cover",borderRadius:"1rem"}} />)}</div>}
     </section>
   )
 }

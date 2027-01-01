@@ -30,6 +30,8 @@ jobs:
           VITE_EMAILJS_TEMPLATE_ID: ${{ vars.VITE_EMAILJS_TEMPLATE_ID }}
           VITE_EMAILJS_PUBLIC_KEY: ${{ vars.VITE_EMAILJS_PUBLIC_KEY }}
           VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
@@ -38,6 +40,7 @@ jobs:
       - name: Preserve the verified domain and prepare a fast-forward update
         run: |
           test -s dist/index.html
+          test -s dist/admin/index.html
           test "$(cat published/CNAME)" = shehankavinda.com
           for file in manifest.json robots.txt sitemap.xml; do
             test -s "dist/$file"

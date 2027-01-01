@@ -51,6 +51,7 @@ export default function ProjectModal({ project, onClose }) {
         </h3>
         <p className="text-sm text-[#8FD8FF]/85 mb-6">{project.subtitle}</p>
 
+        {project.gallery?.filter(Boolean).length>0&&<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">{project.gallery.filter(Boolean).map((src,i)=><img src={src} key={i} alt={project.title+" screenshot "+(i+1)} loading="lazy" className="w-full rounded-lg" />)}</div>}
         {/* Key Business Impact */}
         <div className="rounded-2xl bg-[#4DA8FF]/10 border border-[#8FD8FF]/25 p-4 flex items-start gap-3 mb-6">
           <BarChart3 className="w-5 h-5 text-[#FFB547] shrink-0 mt-0.5" />

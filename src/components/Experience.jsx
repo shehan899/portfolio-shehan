@@ -1,7 +1,8 @@
 import { memo } from 'react'
-import { experienceData } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 
 function Experience() {
+  const {experienceData}=usePortfolio()
   return (
     <section id="experience" className="chapter wrap">
       <span className="eyebrow">Professional experience &amp; campus leadership</span>

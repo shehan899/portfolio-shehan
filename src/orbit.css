@@ -710,6 +710,46 @@ summary {
 #contact svg {
   width: 19px;
 }
+.contact-actions {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+#contact .contact-actions a {
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid #b9c6d759;
+  border-radius: 999px;
+  background: #101a29d9;
+  color: #edf2f8;
+  font-size: 16px;
+  font-weight: 550;
+}
+#contact .contact-actions svg {
+  flex: none;
+  height: 19px;
+}
+#contact .contact-actions .whatsapp {
+  border-color: #49d88a66;
+  background: #0b211fd9;
+}
+#contact .whatsapp svg {
+  color: #54e698;
+}
+#contact .contact-actions a:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  color: #fff;
+}
+@container (max-width: 355px) {
+  #contact .contact-actions a {
+    width: 100%;
+  }
+}
 .social {
   gap: 26px;
 }

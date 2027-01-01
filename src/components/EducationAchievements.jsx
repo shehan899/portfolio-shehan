@@ -1,7 +1,8 @@
 import { memo } from 'react'
-import { educationAndCertifications as data } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 
 function EducationAchievements() {
+  const {educationAndCertifications:data}=usePortfolio()
   return (
     <section id="education" className="chapter wrap">
       <div className="degree">
@@ -26,6 +27,8 @@ function EducationAchievements() {
               <p>
                 {c.issuer} · {c.year}
               </p>
+              {c.image&&<a href={c.image} target="_blank" rel="noopener noreferrer"><img src={c.image} alt={c.title+" certificate"} loading="lazy" style={{width:"100%",maxWidth:"18rem",borderRadius:"0.5rem"}}/></a>}
+              {c.credentialUrl&&c.credentialUrl!=="#"&&<a href={c.credentialUrl} target="_blank" rel="noopener noreferrer">View credential</a>}
             </article>
           ))}
         </div>
@@ -36,6 +39,8 @@ function EducationAchievements() {
               <h4>{a.title}</h4>
               <strong>{a.organization}</strong>
               <p>{a.description}</p>
+              {a.image&&<a href={a.image} target="_blank" rel="noopener noreferrer"><img src={a.image} alt={a.title+" evidence"} loading="lazy" style={{width:"100%",maxWidth:"18rem",borderRadius:"0.5rem"}}/></a>}
+              {a.credentialUrl&&a.credentialUrl!=="#"&&<a href={a.credentialUrl} target="_blank" rel="noopener noreferrer">View evidence</a>}
             </article>
           ))}
         </div>

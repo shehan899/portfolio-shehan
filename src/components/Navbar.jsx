@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+import {usePortfolio} from '../data/portfolioContext.js'
 import {
   getLockedNavigationTarget,
   handleSectionLinkClick,
@@ -9,6 +10,7 @@ import {
 const links = ['About', 'Skills', 'Experience', 'Projects', 'Education', 'Contact']
 
 function Navbar() {
+  const {personalInfo}=usePortfolio()
   const [active, setActive] = useState('hero')
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -116,7 +118,7 @@ function Navbar() {
           onClick={(e) => handleSectionLinkClick(e, 'hero', () => setOpen(false))}
         >
           <img className="signature" src="./favicon.svg?v=4" alt="" width="33" height="36" />
-          Shehan Kavinda
+          {personalInfo.brandName}
         </a>
         <button
           type="button"

@@ -1,10 +1,11 @@
 import { memo, useEffect, useRef } from 'react'
 import { trackHubble } from '../scene/trackHubble'
 import { ArrowUpRight, Download, ArrowDown } from 'lucide-react'
-import { personalInfo as info, educationAndCertifications } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 import { handleSectionLinkClick } from '../utils/navigation'
 
 function Hero({ onOpenCV }) {
+  const {personalInfo:info,educationAndCertifications}=usePortfolio()
   const section = useRef(null)
   const telescope = useRef(null)
 
@@ -44,14 +45,13 @@ function Hero({ onOpenCV }) {
       <div className="wrap hero-copy">
         <div className="availability">{info.availability}</div>
         <h1>
-          Shehan
+          {info.brandName.split(" ").slice(0,-1).join(" ")}
           <br />
-          Kavinda
+          {info.brandName.split(" ").at(-1)}
         </h1>
         <h2>{info.role}</h2>
         <p>
-          BICT undergraduate at the University of Colombo. I blend design and development to build
-          intuitive, scalable applications.
+          {info.heroSummary}
         </p>
         <div className="actions">
           <a

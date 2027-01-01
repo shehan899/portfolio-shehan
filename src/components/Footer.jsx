@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { LinkedInIcon, GithubIcon } from './Icons';
-import { personalInfo } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioContext.js'
 
 const FOOTER_LINKS = [
   { id: 'about', label: 'About' },
@@ -13,6 +13,7 @@ const FOOTER_LINKS = [
 ];
 
 function Footer({ onNavigate, onOpenCV }) {
+  const {personalInfo}=usePortfolio();
   return (
     <footer className="no-print relative z-10 border-t border-white/10 bg-[#01030A]/80 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
@@ -27,11 +28,10 @@ function Footer({ onNavigate, onOpenCV }) {
               }}
             >
               <img className="signature" src="./favicon.svg?v=4" alt="" width="33" height="36" />
-              Shehan Kavinda
+              {personalInfo.brandName}
             </a>
             <p className="text-xs text-[#F4F8FC]/60 max-w-sm mt-1.5 leading-relaxed">
-              Crafting intuitive digital experiences, multimedia assets, and clean code as a BICT
-              undergraduate at the University of Colombo.
+              {personalInfo.footerSummary}
             </p>
           </div>
 
@@ -89,7 +89,7 @@ function Footer({ onNavigate, onOpenCV }) {
         </div>
 
         <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#F4F8FC]/55">
-          <div>© 2026 Built by Shehan Kavinda</div>
+          <div>© {new Date().getFullYear()} Built by {personalInfo.brandName}</div>
           <a href="./orbit/credits.txt" className="hover:text-white">Image & font credits</a>
         </div>
       </div>

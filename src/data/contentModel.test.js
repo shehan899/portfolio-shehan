@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {defaultContent,validateContent,safeLink,contentSchema,defaultValue,internationalNumber} from './contentModel.js'
+const copy=()=>JSON.parse(JSON.stringify(defaultContent))
+test('legacy content gains only the missing WhatsApp field without mutating the record',()=>{
+  const legacy=copy()
+  legacy.personalInfo.phone='+44 20 7946 0123'
+  legacy.projectsData[0].title='Previously saved project'
+  delete legacy.personalInfo.whatsapp
+  const expected=structuredClone(legacy)
+  expected.personalInfo.whatsapp='+94785615213'
+  assert.deepEqual(validateContent(legacy,{stored:true}),{data:expected,errors:[]})
+  assert.equal(Object.hasOwn(legacy.personalInfo,'whatsapp'),false)
+  assert.equal(defaultContent.personalInfo.whatsapp,'+94785615213')
+  delete legacy.personalInfo.phone
+  assert.equal(internationalNumber(validateContent(legacy).data.personalInfo.phone),'+94785615213')
+})
+test('legacy free-form phone is retained for editing without creating an invalid link',()=>{
+  const c=copy()
+  c.personalInfo.phone='office extension 123'
+  assert.deepEqual(validateContent(c,{stored:true}),{data:c,errors:[]})
+  assert.equal(internationalNumber(c.personalInfo.phone),null)
+  assert.match(validateContent(c).errors[0],/phone/)
+})
+for(const key of ['phone','whatsapp']){
+test(key+' normalizes independently and clearing survives a round trip',()=>{
+  for(const value of ['+44 (20) 7946-0123','00442079460123','442079460123','','  ']){
+    const c=copy()
+    c.personalInfo[key]=value
+    const result=validateContent(c)
+    assert.deepEqual(result.errors,[])
+    assert.equal(result.data.personalInfo[key],value.trim()?'+442079460123':'')
+    assert.equal(result.data.personalInfo[key==='phone'?'whatsapp':'phone'],'+94785615213')
+    assert.deepEqual(validateContent(result.data),result)
+  }
+})
+test('reject invalid '+key+' destinations and query parameters',()=>{
+  for(const value of ['0785615213','+0123456789','+123','+1234567890123456','+94abc','+94785615213?text=hi','https://wa.me/94785615213','+94(785615213','+94785615213;123']){
+    const c=copy()
+    c.personalInfo[key]=value
+    assert.match(validateContent(c).errors[0],new RegExp(key,'i'))
+  }
+})
+}
+test('existing portfolio content conforms without changing the four existing projects',()=>{assert.equal(validateContent(defaultContent).errors.length,0);assert.equal(defaultContent.projectsData.length,4)})
+test('future project and certificate records can be created',()=>{const c=copy();const p=defaultValue(contentSchema.fields.projectsData.item);Object.assign(p,{id:'demo-id',title:'Demo',category:'New category'});c.projectsData.push(p);let cert=defaultValue(contentSchema.fields.educationAndCertifications.fields.certifications.item);cert.title='Demo course';c.educationAndCertifications.certifications.push(cert);assert.deepEqual(validateContent(c).errors,[])})
+test('reject duplicate IDs and unsafe links',()=>{const c=copy();c.projectsData[1].id=c.projectsData[0].id;c.personalInfo.socialLinks.github='javascript:alert(1)';assert.ok(validateContent(c).errors.length>=2)})
+test('accept current local media and future HTTPS public media',()=>{assert.ok(safeLink('./orbit/shehan.webp',true));assert.ok(safeLink('https://example.supabase.co/storage/v1/object/public/portfolio-media/uploads/a.jpg',true));assert.equal(safeLink('javascript:alert(1)',true),false);assert.equal(safeLink('./../secret',true),false)})
+test('reject malformed content rather than crash public site',()=>{const c=copy();c.projectsData=null;c.skillsData.frontendSkills=undefined;assert.ok(validateContent(c).errors.length>=2)})
+test('allow new skills beyond the original constellation page size',()=>{const c=copy();c.skillsData.frontendSkills.push('New skill');assert.deepEqual(validateContent(c).errors,[])})

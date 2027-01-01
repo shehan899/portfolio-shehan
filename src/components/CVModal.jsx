@@ -1,15 +1,9 @@
 import React, { useEffect } from 'react';
 import { Printer, X } from 'lucide-react';
-import {
-  personalInfo,
-  aboutData,
-  skillsData,
-  experienceData,
-  projectsData,
-  educationAndCertifications,
-} from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioContext.js'
 
 export default function CVModal({ open, onClose }) {
+  const {personalInfo,aboutData,skillsData,experienceData,projectsData,educationAndCertifications}=usePortfolio();
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e) => {
@@ -74,6 +68,7 @@ export default function CVModal({ open, onClose }) {
               {personalInfo.name}
             </h1>
             <p className="text-sm font-medium text-sky-700 mt-1">{personalInfo.role}</p>
+            {personalInfo.cvUrl&&<a href={personalInfo.cvUrl} target="_blank" rel="noopener noreferrer" className="no-print text-sky-700 underline">Download uploaded CV PDF</a>}
             <p className="text-xs text-slate-600 mt-1">{personalInfo.location}</p>
           </div>
           <div className="text-xs text-slate-700 space-y-1 sm:text-right">

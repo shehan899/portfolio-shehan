@@ -1,17 +1,17 @@
 import { memo, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { projectsData } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 
-const previews = { 'agripulse-app': 'orbit/agripulse-1100.webp', 'uniflow-system': 'uniflow.jpeg' }
 
 function Projects({ onOpenProject }) {
+  const {projectsData}=usePortfolio()
   const [filter, setFilter] = useState('All')
   return (
     <section id="projects" className="wrap chapter">
       <span className="eyebrow">Selected work</span>
       <h2>Projects & case studies</h2>
       <div className="filters">
-        {['All', 'Web Apps', 'System Dev'].map((f) => (
+        {['All', ...new Set(projectsData.map(p=>p.category).filter(c=>c&&c!=='All'))].map((f) => (
           <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
             {f}
           </button>
@@ -19,13 +19,13 @@ function Projects({ onOpenProject }) {
       </div>
       <div className="work">
         {projectsData
-          .filter((p) => filter === 'All' || filter === p.category)
+          .filter((p) => filter === 'All' || !projectsData.some(x=>x.category===filter) || filter === p.category)
           .map((p) => (
             <article key={p.id}>
-              {previews[p.id] && (
+              {p.image && (
                 <button type="button" className="preview" onClick={() => onOpenProject(p)}>
                   <img
-                    src={'./' + previews[p.id]}
+                    src={p.image}
                     alt={p.title + ' preview'}
                     loading="lazy"
                     decoding="async"

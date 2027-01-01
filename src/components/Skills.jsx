@@ -1,13 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { skillsData as data } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 
-const groups = {
-  'Design & multimedia': data.designTools,
-  'Frontend & web': data.frontendSkills,
-  'Backend & databases': data.backendSkills,
-  'UX & methods': data.uxSkills,
-  'Soft skills': data.softSkills,
-}
+
 
 // Desktop / wide tablet horizontal constellation (% coordinates)
 const DESKTOP_POINTS = [
@@ -69,12 +63,24 @@ function getEdges(count, compact) {
 }
 
 function Skills() {
+  const {skillsData:data}=usePortfolio()
+  const groups = useMemo(()=>({
+  'Design & multimedia': data.designTools,
+  'Frontend & web': data.frontendSkills,
+  'Backend & databases': data.backendSkills,
+  'UX & methods': data.uxSkills,
+  'Soft skills': data.softSkills,
+}),[data])
   const [group, setGroup] = useState(Object.keys(groups)[0])
   const [selected, setSelected] = useState(0)
+  const [page,setPage]=useState(0)
   const chartRef = useRef(null)
   const [size, setSize] = useState({ w: 960, h: 380 })
 
-  const skills = groups[group]
+  const allSkills = groups[group];
+  const pages=Math.max(1,Math.ceil(allSkills.length/8));
+  const shownPage=Math.min(page,pages-1);
+  const skills = useMemo(()=>allSkills.slice(shownPage*8,shownPage*8+8),[allSkills,shownPage])
   const current = skills[selected] || skills[0]
   const compact = size.w < 620
 
@@ -124,6 +130,7 @@ function Skills() {
             aria-pressed={group === g}
             onClick={() => {
               setGroup(g)
+              setPage(0)
               setSelected(0)
             }}
           >
@@ -183,8 +190,9 @@ function Skills() {
           )
         })}
       </div>
+      {pages>1&&<div className="filters"><button disabled={shownPage===0} onClick={()=>{setPage(shownPage-1);setSelected(0)}}>Previous</button><span aria-live="polite">{shownPage+1} / {pages}</span><button disabled={shownPage===pages-1} onClick={()=>{setPage(shownPage+1);setSelected(0)}}>Next</button></div>}
       <div className="skill-info" aria-live="polite">
-        {current.category || current.desc || current}
+        {current ? (current.category || current.desc || current) : "No skills added yet."}
       </div>
     </section>
   )

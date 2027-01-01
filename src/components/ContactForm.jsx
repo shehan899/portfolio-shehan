@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { ArrowUpRight, LoaderCircle, LockKeyhole } from 'lucide-react'
-import { personalInfo } from '../data/portfolioData'
+import { usePortfolio } from '../data/portfolioContext.js'
 import { getEmailConfig, INPUT_LIMITS, sendContactEmail, SOURCES } from '../services/emailService'
 import RecaptchaWidget from './RecaptchaWidget'
 
@@ -26,6 +26,7 @@ const ERROR_MESSAGES = {
 }
 
 export default function ContactForm({ compact = false }) {
+  const {personalInfo}=usePortfolio()
   const [status, setStatus] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaActive, setCaptchaActive] = useState(false)
