@@ -1,9 +1,14 @@
 import {useEffect,useState} from 'react'
-import {PortfolioContext} from './portfolioContext.js'
-import {initialContent,fetchPublished,cachePublished} from '../services/portfolioContent.js'
+import {PortfolioContext,PortfolioPreviewContext} from './portfolioContext.js'
+import {initialContent,fetchPublished,cachePublished,previewKey} from '../services/portfolioContent.js'
 export function PortfolioProvider({children}){
   const [initial]=useState(initialContent)
   const [data,setData]=useState(initial.data)
+  useEffect(()=>{
+    if(!initial.preview)return
+    const timer=setTimeout(()=>{try{sessionStorage.removeItem(previewKey)}catch{/* unavailable */}const url=new URL(location.href);url.searchParams.delete('adminPreview');location.replace(url.href)},Math.max(0,initial.expiresAt-Date.now()))
+    return ()=>clearTimeout(timer)
+  },[initial.preview,initial.expiresAt])
   useEffect(()=>{
     if(initial.preview)return
     const controller=new AbortController()
@@ -25,5 +30,5 @@ export function PortfolioProvider({children}){
     ])if(value)document.querySelector(selector)?.setAttribute('content',value)
     if(initial.preview){document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex,nofollow')}
   },[data.seo,data.personalInfo.brandName,initial.preview])
-  return <PortfolioContext.Provider value={data}>{children}</PortfolioContext.Provider>
+  return <PortfolioPreviewContext.Provider value={initial.preview}><PortfolioContext.Provider value={data}>{children}</PortfolioContext.Provider></PortfolioPreviewContext.Provider>
 }

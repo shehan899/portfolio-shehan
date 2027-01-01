@@ -48,3 +48,16 @@ test('reject duplicate IDs and unsafe links',()=>{const c=copy();c.projectsData[
 test('accept current local media and future HTTPS public media',()=>{assert.ok(safeLink('./orbit/shehan.webp',true));assert.ok(safeLink('https://example.supabase.co/storage/v1/object/public/portfolio-media/uploads/a.jpg',true));assert.equal(safeLink('javascript:alert(1)',true),false);assert.equal(safeLink('./../secret',true),false)})
 test('reject malformed content rather than crash public site',()=>{const c=copy();c.projectsData=null;c.skillsData.frontendSkills=undefined;assert.ok(validateContent(c).errors.length>=2)})
 test('allow new skills beyond the original constellation page size',()=>{const c=copy();c.skillsData.frontendSkills.push('New skill');assert.deepEqual(validateContent(c).errors,[])})
+test('rejects unsafe URI schemes, credentials, control characters and encoded traversal',()=>{
+ for(const url of ['javascript:alert(1)','data:text/html,test','http://example.com/a','https://user:pass@example.com/a','https://example.com/\nfoo','./%2E%2E/admin/index.html','./%252e%252e/admin/index.html','./orbit/%2Ftest','./orbit/%ZZ','./orbit/%00.png'])assert.equal(safeLink(url,true),false,url)
+ assert.equal(safeLink('./orbit/hello%20world.webp',true),true)
+ assert.equal(safeLink('https://example.com/project',false),true)
+})
+test('rejects mailto delimiters and malformed owner email while preserving legitimate addresses',()=>{
+ for(const email of ['person?subject=changed@example.com','person%0a@example.com','person@example.com?bcc=x@example.com','person\n@example.com','a..b@example.com']){
+  const data=structuredClone(defaultContent);data.personalInfo.email=email
+  assert.ok(validateContent(data).errors.some(e=>e.includes('valid public email')),email)
+ }
+ const data=structuredClone(defaultContent);data.personalInfo.email='name+tag@example.com'
+ assert.equal(validateContent(data).errors.length,0)
+})

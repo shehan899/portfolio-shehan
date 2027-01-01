@@ -1,4 +1,5 @@
 import * as baseline from './portfolioData.js'
+import {isSafeEmail,hasUnsafeHeaderChars} from './securityValidation.js'
 
 const field = (type='text', label='', extra={}) => ({type,label,...extra})
 const str = (label, extra) => field('text',label,extra)
@@ -50,11 +51,19 @@ const rawDefault={
   seo:{title:'Shehan Kavinda | UI/UX Designer & Software Engineer Intern | Official Portfolio',description:'Official portfolio of Shehan Kavinda — Software Engineer Intern at Gargantua Software Solutions (FinTech), UI/UX Designer, and BICT undergraduate at the Faculty of Technology, University of Colombo, Sri Lanka.',image:'https://shehankavinda.com/orbit/social-preview.jpg'}
 }
 export function safeLink(value,media=false){
-  if(typeof value!=='string') return false
-  if(value==='') return true
-  if(!media && value==='#') return true
-  if(media && /^\.\/[a-zA-Z0-9_./% -]+(?:\?v=[a-zA-Z0-9-]+)?$/.test(value) && !value.includes('..') && !value.includes('%2e'))return true
-  try{ const u=new URL(value);return u.protocol==='https:' && !u.username && !u.password }catch{return false}
+  if(typeof value!=='string'||hasUnsafeHeaderChars(value)||value.includes('\\')||value.trim()!==value)return false
+  if(value==='')return true
+  if(!media&&value==='#')return true
+  if(media&&/^\.\/[a-zA-Z0-9_./% -]+(?:\?v=[a-zA-Z0-9-]+)?$/.test(value)){
+    // Reject raw and encoded traversal, separators and nested percent-encoding.
+    if(value.includes('..')||/%(?:2e|2f|5c|25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(value))return false
+    try{
+      const path=decodeURIComponent(value.split('?')[0])
+      return !path.includes('..')&&!path.includes('\\')&&!hasUnsafeHeaderChars(path)
+    }catch{return false}
+  }
+  if(!/^https:\/\//i.test(value))return false
+  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}
 }
 // Accept international notation or the digits used by wa.me. Never infer a local country code.
 export function internationalNumber(value){
@@ -104,7 +113,7 @@ export function validateContent(input,{stored=false}={}){
   for(const [key,value] of Object.entries({name:data.personalInfo.name,brandName:data.personalInfo.brandName,email:data.personalInfo.email,role:data.personalInfo.role,title:data.seo.title,description:data.seo.description})){
     if(!value.trim())errors.push(key+' cannot be empty')
   }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.personalInfo.email)) errors.push('A valid public email is required')
+  if(!isSafeEmail(data.personalInfo.email)) errors.push('A valid public email is required')
   const ids=new Set()
   for(const p of data.projectsData){
     if(!p.id||ids.has(p.id)) errors.push('Each project needs a unique ID')

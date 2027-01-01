@@ -205,3 +205,21 @@ test('supports independent CAPTCHA tokens for both forms and enforces cooldown &
   assert.equal(calls[1].params['g-recaptcha-response'], 'tok_form_popup_2')
   assert.equal(calls[1].params.source, "Let's Connect")
 })
+test('rejects header-injection payloads, URI mail delimiters and non-string form values',()=>{
+ const valid={name:'Test Person',email:'tester@example.com',subject:'Hello',message:'This is a legitimate message.'}
+ for(const fields of [{name:'Test\r\nBcc: dummy@example.com'},{subject:'Hello\r\nBcc: dummy@example.com'},{email:'a?bcc=x@example.com'},{email:'a%0a@example.com'},{message:'NUL\0 inside message'},{name:{nested:'text'}}]){
+  assert.equal(validateContactInput({...valid,...fields}).ok,false)
+ }
+ assert.equal(validateContactInput({...valid,email:'tester+tag@example.com',message:'Hello,\nsecond line.'}).ok,true)
+})
+test('concurrent contact requests across both entry points cannot both call the provider',async()=>{
+ resetCooldownForTests()
+ const input={name:'Test Person',email:'tester@example.com',message:'Controlled local test without mail.'}
+ let release,calls=0
+ const sender=()=>{calls++;return new Promise(resolve=>{release=()=>resolve({status:200})})}
+ const first=sendContactEmail(input,{env:FULL_ENV,captchaToken:'local-test',sender,now:5_000_000,source:SOURCES.page})
+ const second=await sendContactEmail(input,{env:FULL_ENV,captchaToken:'second-local-test',sender,now:5_000_001,source:SOURCES.popup})
+ assert.equal(second.error,'limited')
+ assert.equal(calls,1)
+ release();assert.equal((await first).ok,true)
+})

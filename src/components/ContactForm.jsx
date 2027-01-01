@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { ArrowUpRight, LoaderCircle, LockKeyhole } from 'lucide-react'
-import { usePortfolio } from '../data/portfolioContext.js'
+import { usePortfolio,usePortfolioPreview } from '../data/portfolioContext.js'
 import { getEmailConfig, INPUT_LIMITS, sendContactEmail, SOURCES } from '../services/emailService'
 import RecaptchaWidget from './RecaptchaWidget'
 
@@ -27,6 +27,7 @@ const ERROR_MESSAGES = {
 
 export default function ContactForm({ compact = false }) {
   const {personalInfo}=usePortfolio()
+  const preview=usePortfolioPreview()
   const [status, setStatus] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaActive, setCaptchaActive] = useState(false)
@@ -54,7 +55,7 @@ export default function ContactForm({ compact = false }) {
   }, [])
 
   function activateCaptcha() {
-    if (!captchaActive) setCaptchaActive(true)
+    if (!preview&&!captchaActive) setCaptchaActive(true)
   }
 
   function change(e) {
@@ -74,7 +75,7 @@ export default function ContactForm({ compact = false }) {
 
   async function submit(event) {
     event.preventDefault()
-    if (sending.current) return
+    if (preview||sending.current) return
 
     const form = event.currentTarget
     if (!form.checkValidity()) {
@@ -122,7 +123,7 @@ export default function ContactForm({ compact = false }) {
       onFocus={activateCaptcha}
       noValidate={false}
     >
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy||preview}>
         <label>
           Name
           <input name="name" autoComplete="name" maxLength={INPUT_LIMITS.nameMax} required />
@@ -159,7 +160,7 @@ export default function ContactForm({ compact = false }) {
           Website
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
-        {!config.devMock && (
+        {!preview&&!config.devMock && (
           <RecaptchaWidget
             ref={captchaRef}
             siteKey={config.recaptchaSiteKey}
@@ -169,12 +170,13 @@ export default function ContactForm({ compact = false }) {
             onError={handleCaptchaError}
           />
         )}
-        <button type="submit" className="primary" aria-busy={busy} disabled={busy}>
+        <button type="submit" className="primary" aria-busy={busy} disabled={busy||preview}>
           {busy ? 'Sending…' : 'Send Message'}
           {busy ? <LoaderCircle className="animate-spin" size={17} /> : <ArrowUpRight size={18} />}
         </button>
       </fieldset>
       <div role="status" aria-live="polite" className="form-status">
+        {preview&&'Private draft preview: contact sending is disabled.'}
         {status === 'accepted' && SUCCESS_MESSAGE}
         {status === 'mocked' && MOCK_MESSAGE}
         {ERROR_MESSAGES[status] && (

@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowUpRight,LayoutDashboard,UserRound,Image,BriefcaseBusiness,GraduationCap,Code2,FolderKanban,History,Search,LogOut,Plus,Trash2,ChevronUp,ChevronDown,Save,Eye,CheckCircle2,Upload,Menu,X,ShieldCheck,Globe} from 'lucide-react'
 import {contentSchema,defaultContent,defaultValue,validateContent,safeLink} from '../data/contentModel'
 import {previewKey} from '../services/portfolioContent'
+import {createPreviewEnvelope} from '../data/previewSession.js'
 import {supabase,login,loadAdmin,loadRevision,saveDraft,publishDraft,uploadMedia,mediaLibrary} from './adminService'
 
 const navigation=[
@@ -110,7 +111,7 @@ export default function Admin(){
   }
   const upload=async(f,accept)=>{
     setError('');if(demo){setNotice('Local file selected. Real upload becomes available after Supabase connection.');return null}
-    if(!window.confirm('This file will have a public URL. Upload only media intended for your portfolio. Continue?'))return null
+    if(!window.confirm('This uploaded file is public immediately, even before publishing the draft. Upload only public portfolio media. Continue?'))return null
     setBusy(true)
     try{const url=await uploadMedia(f,accept);setLibrary(await mediaLibrary());setNotice('Public media uploaded; save and publish the draft to display it.');return url}
     catch{setError('Upload failed. Check file type, size (10 MB), storage access and connection.');return null}
@@ -137,8 +138,8 @@ export default function Admin(){
     if(standalonePreview){setNotice('This self-contained preview is for reviewing the dashboard. Run the complete project locally for the public-site draft preview.');return}
     const {data,errors}=validateContent(draft)
     if(errors.length){setError(errors.slice(0,3).join(' · '));return}
-    try{sessionStorage.setItem(previewKey,JSON.stringify(data));const url=new URL('../?adminPreview=1',location.href);const tab=window.open(url,'_blank');if(!tab)throw Error();tab.opener=null;setNotice('Draft preview opened in a new tab. Nothing published.')}
-    catch{setError('Preview could not be opened. Allow pop-ups for this local/site origin.')}
+    try{sessionStorage.setItem(previewKey,JSON.stringify(createPreviewEnvelope(data)));const url=new URL('../?adminPreview=1',location.href);const tab=window.open(url,'_blank');if(!tab)throw Error();tab.opener=null;setNotice('Draft preview opened privately for 30 minutes. Nothing published.')}
+    catch{setError('Preview could not be opened. Allow pop-ups for this local/site origin.')}finally{try{sessionStorage.removeItem(previewKey)}catch{/* storage unavailable */}}
   }
   const reload=async()=>{if(dirty&&!window.confirm('Discard unsaved edits and reload the saved draft?'))return;setBusy(true);setError('');try{applyLoaded(await loadAdmin());setLibrary(await mediaLibrary());setNotice('Saved draft loaded.')}catch{setError('Could not reload saved content.')}finally{setBusy(false)}}
   const restore=async version=>{if(!window.confirm('Load this historical revision into the editable draft? Current unsaved edits will be replaced.'))return;setBusy(true);try{setDraft(await loadRevision(version));setNotice('Historical version loaded. Save and publish only if approved.')}catch{setError('Could not load historical version.')}finally{setBusy(false)}}

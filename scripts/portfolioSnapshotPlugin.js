@@ -28,7 +28,13 @@ export function portfolioSnapshotPlugin({build,url='',key=''}){
   resolveId(id){if(id===MODULE)return '\0'+MODULE},
   async load(id){if(id==='\0'+MODULE)return 'export default '+JSON.stringify(await snapshot())},
   async transformIndexHtml(html,ctx){
-    if(ctx.filename?.replace(/\\/g,'/').endsWith('/admin/index.html'))return html
+    if(ctx.filename?.replace(/\\/g,'/').endsWith('/admin/index.html')){
+      if(!build)return html
+      // Static GitHub Pages supports a meta CSP; frame-ancestors must be a real HTTP header.
+      const endpoint=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)?' '+url:''
+      const policy=["default-src 'self'","script-src 'self'","style-src 'self' 'unsafe-inline'","img-src 'self' https: data: blob:","font-src 'self' data:","connect-src 'self'"+endpoint,"object-src 'none'","base-uri 'self'","form-action 'self'","frame-src 'none'"].join('; ')
+      return html.replace('<head>','<head>\n  <meta http-equiv="Content-Security-Policy" content="'+policy+'" />\n  <meta name="referrer" content="no-referrer" />')
+    }
     const data=await snapshot(), seo=data.seo, info=data.personalInfo
     const quick=ctx.filename?.replace(/\\/g,'/').endsWith('/quick/index.html')
     if(quick){

@@ -1,8 +1,8 @@
 import emailjs from '@emailjs/browser'
+import {isSafeEmail,hasUnsafeHeaderChars} from '../data/securityValidation.js'
 
 const COOLDOWN_MS = 30_000
 const COOLDOWN_KEY = 'orbital:contact-last-sent'
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export const INPUT_LIMITS = {
   nameMax: 80,
@@ -18,6 +18,7 @@ export const SOURCES = {
 }
 
 let lastSentMemory = 0
+let inFlight = false
 
 function readLastSent() {
   try {
@@ -39,6 +40,7 @@ function writeLastSent(ts) {
 
 export function resetCooldownForTests() {
   lastSentMemory = 0
+  inFlight = false
   try {
     sessionStorage.removeItem(COOLDOWN_KEY)
   } catch {
@@ -87,10 +89,12 @@ export function validateContactInput(raw) {
   if (honeypot) {
     return { ok: true, honeypot: true, cleaned: { name, email, subject, message } }
   }
+  if([raw?.name,raw?.email,raw?.subject,raw?.message].some(v=>v!==undefined&&typeof v!=='string'))return {ok:false,error:'invalid'}
+  if(hasUnsafeHeaderChars([raw?.name,raw?.email,raw?.subject].filter(Boolean).join(''))||message.includes('\0'))return {ok:false,error:'invalid'}
   if (!name || name.length > INPUT_LIMITS.nameMax) {
     return { ok: false, error: 'invalid' }
   }
-  if (!email || email.length > INPUT_LIMITS.emailMax || !EMAIL_RE.test(email)) {
+  if (!email || email.length > INPUT_LIMITS.emailMax || !isSafeEmail(email)) {
     return { ok: false, error: 'invalid' }
   }
   if (subject.length > INPUT_LIMITS.subjectMax) {
@@ -154,7 +158,8 @@ export async function sendContactEmail(
     return { ok: true, mocked: false, filtered: true }
   }
 
-  // Enforce client-side cooldown across both forms.
+  // One in-flight submission across both forms, before the shared cooldown.
+  if(inFlight)return {ok:false,error:'limited'}
   const elapsed = now - readLastSent()
   if (elapsed >= 0 && elapsed < COOLDOWN_MS) {
     return {
@@ -170,10 +175,8 @@ export async function sendContactEmail(
 
   // Explicit development-only mock mode (never active in production builds).
   if (config.devMock) {
-    await new Promise((r) => setTimeout(r, 350))
-    writeLastSent(now)
-    console.info('[EmailJS Dev Mock] Simulated submission (no real email sent):', templateParams)
-    return { ok: true, mocked: true, templateParams }
+    inFlight=true
+    try{await new Promise((r) => setTimeout(r, 350));writeLastSent(now);return { ok: true, mocked: true, templateParams }}finally{inFlight=false}
   }
 
   if (!config.configured) {
@@ -188,6 +191,7 @@ export async function sendContactEmail(
     return { ok: false, error: 'captcha_missing' }
   }
 
+  inFlight=true
   try {
     const response = await sender(config.serviceId, config.templateId, templateParams, {
       publicKey: config.publicKey,
@@ -216,5 +220,5 @@ export async function sendContactEmail(
       return { ok: false, error: 'captcha_failed', resetCaptcha: true }
     }
     return { ok: false, error: 'provider', resetCaptcha: true }
-  }
+  } finally {inFlight=false}
 }

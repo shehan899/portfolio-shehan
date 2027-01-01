@@ -1,4 +1,5 @@
 import {defaultContent,validateContent} from '../data/contentModel.js'
+import {readPreviewEnvelope} from '../data/previewSession.js'
 import builtSnapshot from 'virtual:portfolio-published-fallback'
 export const config={
   url:(import.meta.env?.VITE_SUPABASE_URL||'').replace(/\/$/,''),
@@ -14,8 +15,10 @@ export function validSnapshot(value){
 export function initialContent(){
   try{
     if(new URLSearchParams(location.search).get('adminPreview')==='1'){
-      const data=validSnapshot(JSON.parse(sessionStorage.getItem(previewKey)||'null'))
-      if(data)return {data,preview:true}
+      const envelope=readPreviewEnvelope(sessionStorage.getItem(previewKey))
+      const data=envelope&&validSnapshot(envelope.data)
+      if(data)return {data,preview:true,expiresAt:envelope.expiresAt}
+      sessionStorage.removeItem(previewKey)
     }
     const saved=validSnapshot(JSON.parse(localStorage.getItem(cacheKey)||'null'))
     if(saved)return {data:saved,preview:false}
