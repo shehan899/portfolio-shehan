@@ -21,3 +21,14 @@ test('legacy year defaults to spark-write, other characters keep their route and
  assert.ok(normalizeEffectSettings({custom:{route:'spark-write'}},s,s.effects).errors.length)
  assert.equal(resolveEffect({...s,effectSettings:{year2027:{route:'reveal'}}},'year2027').route,'reveal')
 })
+
+test('flowing ribbon traces connect all four digits and finish before lifting',async()=>{
+ const {RIBBON_TRACES,RIBBON_OUTLINES}=await import('../data/ribbonArtwork.js')
+ assert.equal(RIBBON_TRACES.length,4)
+ assert.equal(RIBBON_OUTLINES.length,4)
+ for(let i=0;i<3;i++)assert.deepEqual(RIBBON_TRACES[i].at(-1),RIBBON_TRACES[i+1][0])
+ assert.equal(sparkWriteFrame(.62,true,true).full,0)
+ assert.equal(sparkWriteFrame(.70,true,true).full,1)
+ const first=sparkWriteFrame(.12,true,true),last=sparkWriteFrame(.63,true,true)
+ assert.ok(first.tip[0]<last.tip[0])
+})

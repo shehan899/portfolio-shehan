@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react'
+import {RIBBON_TRACES} from '../data/ribbonArtwork.js'
 import {DIGIT_TRACES,TYPE_TRACES,sparkWriteFrame} from './sparkWritePath.js'
 
 // A miniature pyrotechnic reveal, not a line drawing: a comet writes the
@@ -13,8 +14,9 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
   const art=chrome.getContext('2d'),m=mask.getContext('2d')
   if(!art||!m)return
   const img=new Image();img.src=src
-  const typography=artVariant==='script'||artVariant==='elegant'||artVariant==='minimal'
-  const traces=typography?TYPE_TRACES:DIGIT_TRACES
+  const ribbon=artVariant==='ribbon'
+  const typography=ribbon||artVariant==='script'||artVariant==='elegant'||artVariant==='minimal'
+  const traces=ribbon?RIBBON_TRACES:typography?TYPE_TRACES:DIGIT_TRACES
   const palette=typography?[color,trailColor,'#fff0cd','#fff9e7','#c4e9ff']:[color,trailColor,'#ffdfab','#fff6d9','#9ceaff']
   let frame=0,start=0,last=0,cycle=-1,w=1,h=1,aw=1,ah=1,left=0,top=0,particles=[],tip=null,fired=0
   const cap=compact?135:250
@@ -53,7 +55,7 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
    art.clearRect(0,0,cw,ch);m.clearRect(0,0,cw,ch)
    art.filter=`brightness(${brightness}%) saturate(${saturation}%) hue-rotate(${hue}deg) contrast(${typography?101:106}%)`
    art.drawImage(img,0,0,cw,ch);art.filter='none'
-   m.strokeStyle='#fff';m.lineCap='round';m.lineJoin='round';m.lineWidth=cw*(typography?.10:.148);m.shadowColor='#fff';m.shadowBlur=cw*.013
+   m.strokeStyle='#fff';m.lineCap='round';m.lineJoin='round';m.lineWidth=cw*(ribbon?.052:typography?.10:.148);m.shadowColor='#fff';m.shadowBlur=cw*.013
    for(let i=0;i<=s.digit;i++){
     const trace=traces[i],end=i===s.digit?s.index:trace.length-1
     if(end<1)continue
@@ -72,7 +74,14 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
     art.globalCompositeOperation='source-atop';art.fillStyle=light;art.fillRect(0,0,cw,ch)
    }
    art.globalCompositeOperation='source-over'
-   ctx.globalAlpha=s.fade;ctx.drawImage(chrome,left,top,aw,ah)
+   // Once the ribbon is written, lift it gently off the surface with a small
+   // perspective-like scale increase and soft colored depth. No abrupt flash.
+   const q=ribbon?Math.max(0,Math.min(1,(p-.64)/.19)):0
+   const lift=q*q*(3-2*q),scale=1+lift*.035
+   ctx.globalAlpha=s.fade
+   if(ribbon&&lift>0){ctx.shadowColor=trailColor+'55';ctx.shadowBlur=aw*.027*lift;ctx.shadowOffsetY=5*lift}
+   ctx.drawImage(chrome,left-aw*(scale-1)/2,top-ah*(scale-1)/2-ah*.12*lift,aw*scale,ah*scale)
+   ctx.shadowBlur=0;ctx.shadowOffsetY=0
   }
   const tick=t=>{
    frame=requestAnimationFrame(tick)
@@ -83,7 +92,7 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
    if(round!==cycle){cycle=round;tip=null;particles=[];fired=0}
    ctx.clearRect(0,0,w,h)
    if(time<0||time>duration){particles=[];return}
-   const p=Math.pow(time/duration,speed==='slow'?1.22:speed==='fast'?.82:1),s=sparkWriteFrame(p,typography)
+   const p=Math.pow(time/duration,speed==='slow'?1.22:speed==='fast'?.82:1),s=sparkWriteFrame(p,typography,ribbon)
    drawArt(s,p)
    const target=[left+s.tip[0]*aw,top+s.tip[1]*ah]
    if(p<.64){

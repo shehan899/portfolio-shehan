@@ -5,7 +5,7 @@ export function gradientSpec(cfg){
  const mode=GRADIENT_MODES.includes(cfg.gradientMode)?cfg.gradientMode:'auto'
  const angle=Number.isFinite(cfg.gradientAngle)?Math.max(0,Math.min(360,cfg.gradientAngle)):115
  const middle=Number.isFinite(cfg.gradientMiddle)?Math.max(10,Math.min(90,cfg.gradientMiddle)):55
- const defaults=cfg.artVariant==='script'?GOLD_SCRIPT_PALETTE:['#FFF6DD','#BCEAFF','#F6C77C']
+ const defaults=cfg.artVariant==='ribbon'?['#61C5FF','#F62FAE','#FFD95E']:cfg.artVariant==='script'?GOLD_SCRIPT_PALETTE:['#FFF6DD','#BCEAFF','#F6C77C']
  const colors=['palettePrimary','paletteSecondary','paletteTrim'].map((k,i)=>typeof cfg[k]==='string'&&/^#[0-9a-f]{6}$/i.test(cfg[k])?cfg[k]:defaults[i])
  // CSS-like angle: 90 degrees travels left to right.
  const a=angle*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),span=(Math.abs(dx)+Math.abs(dy))/2||.5

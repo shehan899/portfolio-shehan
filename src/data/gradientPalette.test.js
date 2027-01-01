@@ -17,7 +17,7 @@ test('arbitrary three-colour gradient supports direction, centre stop and radial
 })
 test('gradient controls are backwards-compatible, validated, and stored independently',()=>{
  const s=makeSeason(PRESETS[0],Date.now(),'script')
- assert.equal(resolveEffect(s,'year2027').artVariant,'script')
+ assert.equal(resolveEffect(s,'year2027').artVariant,'ribbon')
  s.effectSettings.year2027={...resolveEffect(s,'year2027'),gradientMode:'radial',gradientAngle:225,gradientMiddle:70}
  assert.deepEqual(normalizeSeasons([s]).errors,[])
  assert.equal(normalizeSeasons([s]).data[0].effectSettings.year2027.gradientMiddle,70)
