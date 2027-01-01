@@ -24,3 +24,19 @@ test('custom palette survives normalization without changing fireworks; invalid 
  s.effectSettings.year2027.paletteTrim='url(bad)'
  assert.ok(normalizeSeasons([s]).errors.length)
 })
+
+test('refined typography defaults have smaller scale and validated customizable colours',async()=>{
+ const {typographyArtwork,TYPE_VARIANTS}=await import('./yearTypography.js')
+ const s=makeSeason(PRESETS[0],Date.now(),'typography')
+ const cfg=resolveEffect(s,'year2027')
+ assert.equal(cfg.artVariant,'elegant')
+ assert.equal(cfg.size,260)
+ for(const artVariant of TYPE_VARIANTS){
+  const data=typographyArtwork({...cfg,artVariant,palettePrimary:'#ABCDEF'})
+  const svg=decodeURIComponent(data.split(',').slice(1).join(','))
+  assert.equal((svg.match(/<path /g)||[]).length,4)
+  assert.ok(svg.includes('#ABCDEF'))
+  assert.ok(!decodeURIComponent(typographyArtwork({...cfg,paletteTrim:'"><script>'})).includes('<script>'))
+  assert.equal(normalizeSeasons([{...s,effectSettings:{year2027:{...cfg,artVariant}}}]).errors.length,0)
+ }
+})

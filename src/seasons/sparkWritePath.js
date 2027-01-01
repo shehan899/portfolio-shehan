@@ -19,15 +19,19 @@ function smooth(points){
  return [...out,points.at(-1)]
 }
 export const DIGIT_TRACES=curves.map(smooth)
+const typeTwo=[[.062,.36],[.080,.27],[.155,.27],[.197,.35],[.173,.46],[.085,.60],[.049,.735],[.123,.735],[.205,.735]]
+const typeCurves=[typeTwo,[[.376,.26],[.306,.28],[.287,.48],[.311,.68],[.376,.75],[.443,.68],[.469,.48],[.448,.28],[.376,.26]],typeTwo.map(([x,y])=>[x+.5,y]),[[.790,.265],[.875,.265],[.952,.265],[.90,.38],[.86,.51],[.828,.64],[.813,.745]]]
+export const TYPE_TRACES=typeCurves.map(smooth)
 const clamp=n=>Math.max(0,Math.min(1,n))
 const lerp=(a,b,p)=>a+(b-a)*p
-export function sparkWriteFrame(p){
+export function sparkWriteFrame(p,typography=false){
+ const traces=typography?TYPE_TRACES:DIGIT_TRACES
  p=clamp(p)
  const launch=clamp(p/.12),write=clamp((p-.12)/.51),digit=Math.min(3,Math.floor(write*4))
  const portion=write===1?1:write*4-digit
- const trace=DIGIT_TRACES[digit],index=Math.max(0,Math.min(trace.length-1,Math.floor(portion*(trace.length-1))))
+ const trace=traces[digit],index=Math.max(0,Math.min(trace.length-1,Math.floor(portion*(trace.length-1))))
  const t=trace[index]
- const previous=digit===0?trace[0]:DIGIT_TRACES[digit-1].at(-1)
+ const previous=digit===0?trace[0]:traces[digit-1].at(-1)
  const connection=clamp(portion/.10)
  const tip=write===0?trace[0]:[lerp(previous[0],t[0],connection),lerp(previous[1],t[1],connection)]
  return {launch,write,digit,index,tip,full:clamp((p-.59)/.10),burst:p>=.64,fade:1-clamp((p-.87)/.13)}

@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import vibrant from '../assets/seasonal/year-2027-vibrant.webp'
 import gold from '../assets/seasonal/year-2027.webp'
 import {recolorArtwork} from '../data/artworkPalette.js'
+import {TYPE_VARIANTS,typographyArtwork} from '../data/yearTypography.js'
 const cache=new Map()
 export function useArtworkSource(cfg,enabled=true){
  const {artVariant,palettePrimary,paletteSecondary,paletteTrim}=cfg
@@ -32,5 +33,6 @@ export function useArtworkSource(cfg,enabled=true){
   img.src=vibrant
   return()=>{cancelled=true;img.onload=null}
  },[key])
+ if(enabled&&TYPE_VARIANTS.includes(artVariant))return typographyArtwork(cfg)
  return (key&&(cache.get(key)||(rendered?.key===key&&rendered.src)))||(artVariant==='gold'?gold:vibrant)
 }

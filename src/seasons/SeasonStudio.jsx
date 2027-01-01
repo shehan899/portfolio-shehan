@@ -7,6 +7,7 @@ import {defaultContent,validateContent} from '../data/contentModel.js'
 import {EFFECTS,PRESETS,FLIGHT_ROUTES,MAX_SEASONS,makeSeason,normalizeSeasons,scheduledSeason,seasonStatus,seasonTime,sriLankaInput,isSeasonPaused} from '../data/seasonalModel.js'
 import {resolveEffect,effectDefaults,CHARACTER_IDS} from '../data/effectModel.js'
 import {ART_PALETTES} from '../data/artworkPalette.js'
+import {TYPE_PALETTES,TYPE_VARIANTS} from '../data/yearTypography.js'
 import {useArtworkSource} from './useArtworkSource.js'
 import {EffectCanvas,SeasonGreeting} from './SeasonEffects.jsx'
 import {loadSeasonData,applySeasonData} from './seasonService.js'
@@ -30,13 +31,14 @@ function RepeatInput({label,value,onChange,min=20}){
 }
 function ArtworkPalette({cfg,onChange}){
  const src=useArtworkSource(cfg)
- const fields=[['Primary chrome','palettePrimary'],['Secondary chrome','paletteSecondary'],['Metallic trim','paletteTrim']]
+ const typography=TYPE_VARIANTS.includes(cfg.artVariant)
+ const fields=[[typography?'Main colour':'Primary chrome','palettePrimary'],[typography?'Highlight':'Secondary chrome','paletteSecondary'],[typography?'Accent':'Metallic trim','paletteTrim']]
  return <div className="fx-palette ad-wide">
   <div className="fx-palette-preview"><img src={src} alt="2027 artwork colour preview" style={{filter:`brightness(${cfg.brightness}%) saturate(${cfg.saturation}%) hue-rotate(${cfg.hue}deg)`}}/></div>
-  <label className="ad-field"><span>2027 artwork style</span><select value={cfg.artVariant} onChange={e=>onChange({artVariant:e.target.value})}><option value="vibrant">Original cyan / pink / gold</option><option value="gold">Classic metallic gold</option><option value="custom">Custom colour combination</option></select></label>
-  <div className="fx-palette-presets">{ART_PALETTES.map(({name,colors})=><button type="button" className="fx-palette-choice" key={name} aria-pressed={cfg.artVariant==='custom'&&fields.every(([,key],i)=>cfg[key].toLowerCase()===colors[i].toLowerCase())} onClick={()=>onChange({artVariant:'custom',palettePrimary:colors[0],paletteSecondary:colors[1],paletteTrim:colors[2],hue:0,saturation:122,brightness:116})}><span aria-hidden="true">{colors.map((c,i)=><i key={i} style={{backgroundColor:c}}/>)}</span>{name}</button>)}</div>
-  {cfg.artVariant==='custom'&&<div className="fx-palette-colors">{fields.map(([label,key])=><label className="ad-field" key={key}>{label}<input type="color" value={cfg[key]} onChange={e=>onChange({[key]:e.target.value})}/></label>)}</div>}
-  <small>Choose a palette or mix your own three colours. Chrome shading and reflections are preserved.</small>
+  <label className="ad-field"><span>2027 artwork style</span><select value={cfg.artVariant} onChange={e=>onChange({artVariant:e.target.value})}><option value="elegant">Elegant modern · champagne</option><option value="minimal">Modern slim · geometric</option><option value="vibrant">Original chrome cyan / pink / gold</option><option value="gold">Classic metallic gold</option><option value="custom">Custom colour combination</option></select></label>
+  <div className="fx-palette-presets">{(typography?TYPE_PALETTES:ART_PALETTES).map(({name,colors})=><button type="button" className="fx-palette-choice" key={name} aria-pressed={(typography||cfg.artVariant==='custom')&&fields.every(([,key],i)=>cfg[key].toLowerCase()===colors[i].toLowerCase())} onClick={()=>onChange({artVariant:typography?cfg.artVariant:'custom',palettePrimary:colors[0],paletteSecondary:colors[1],paletteTrim:colors[2],hue:0,saturation:typography?112:122,brightness:typography?106:116})}><span aria-hidden="true">{colors.map((c,i)=><i key={i} style={{backgroundColor:c}}/>)}</span>{name}</button>)}</div>
+  {(typography||cfg.artVariant==='custom')&&<div className="fx-palette-colors">{fields.map(([label,key])=><label className="ad-field" key={key}>{label}<input type="color" value={cfg[key]} onChange={e=>onChange({[key]:e.target.value})}/></label>)}</div>}
+  <small>Choose a palette or mix your own three colours. Typography and metallic artwork can both be customised.</small>
  </div>
 }
 function EffectOptions({effect,season,onChange}){

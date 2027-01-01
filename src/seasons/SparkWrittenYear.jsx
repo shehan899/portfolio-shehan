@@ -1,11 +1,11 @@
 import {useEffect,useRef} from 'react'
-import {DIGIT_TRACES,sparkWriteFrame} from './sparkWritePath.js'
+import {DIGIT_TRACES,TYPE_TRACES,sparkWriteFrame} from './sparkWritePath.js'
 
 // A miniature pyrotechnic reveal, not a line drawing: a comet writes the
 // chrome surface using a soft image mask, then blooms into outward sparks.
 export default function SparkWrittenYear({src,cfg,compact,preview}){
  const ref=useRef(null)
- const {repeat,duration,size,position,speed,color,trailColor,intensity,brightness,saturation,hue}=cfg
+ const {repeat,duration,size,position,speed,color,trailColor,intensity,brightness,saturation,hue,artVariant}=cfg
  useEffect(()=>{
   const canvas=ref.current,ctx=canvas?.getContext('2d',{alpha:true})
   if(!ctx)return
@@ -13,7 +13,9 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
   const art=chrome.getContext('2d'),m=mask.getContext('2d')
   if(!art||!m)return
   const img=new Image();img.src=src
-  const palette=[color,trailColor,'#ffdfab','#fff6d9','#9ceaff']
+  const typography=artVariant==='elegant'||artVariant==='minimal'
+  const traces=typography?TYPE_TRACES:DIGIT_TRACES
+  const palette=typography?[color,trailColor,'#fff0cd','#fff9e7','#c4e9ff']:[color,trailColor,'#ffdfab','#fff6d9','#9ceaff']
   let frame=0,start=0,last=0,cycle=-1,w=1,h=1,aw=1,ah=1,left=0,top=0,particles=[],tip=null,fired=0
   const cap=compact?135:250
   const resize=()=>{
@@ -49,11 +51,11 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
    if(!img.complete||!img.naturalWidth||s.write<=0)return
    const cw=chrome.width,ch=chrome.height
    art.clearRect(0,0,cw,ch);m.clearRect(0,0,cw,ch)
-   art.filter=`brightness(${brightness}%) saturate(${saturation}%) hue-rotate(${hue}deg) contrast(106%)`
+   art.filter=`brightness(${brightness}%) saturate(${saturation}%) hue-rotate(${hue}deg) contrast(${typography?101:106}%)`
    art.drawImage(img,0,0,cw,ch);art.filter='none'
-   m.strokeStyle='#fff';m.lineCap='round';m.lineJoin='round';m.lineWidth=cw*.148;m.shadowColor='#fff';m.shadowBlur=cw*.013
+   m.strokeStyle='#fff';m.lineCap='round';m.lineJoin='round';m.lineWidth=cw*(typography?.10:.148);m.shadowColor='#fff';m.shadowBlur=cw*.013
    for(let i=0;i<=s.digit;i++){
-    const trace=DIGIT_TRACES[i],end=i===s.digit?s.index:trace.length-1
+    const trace=traces[i],end=i===s.digit?s.index:trace.length-1
     if(end<1)continue
     m.beginPath();m.moveTo(trace[0][0]*cw,trace[0][1]*ch)
     for(let k=1;k<=end;k++)m.lineTo(trace[k][0]*cw,trace[k][1]*ch)
@@ -66,7 +68,7 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
     // A traveling soft specular reflection is clipped to the metal, never a white rectangle.
     const sweep=((p-.61)/.26)*cw*1.45-cw*.23
     const light=art.createLinearGradient(sweep-cw*.13,0,sweep+cw*.13,ch*.2)
-    light.addColorStop(0,'transparent');light.addColorStop(.44,'#fff2ce18');light.addColorStop(.5,'#fff6dcc9');light.addColorStop(.56,'#fff2ce18');light.addColorStop(1,'transparent')
+    light.addColorStop(0,'transparent');light.addColorStop(.44,'#fff2ce18');light.addColorStop(.5,typography?'#fff6dc80':'#fff6dcc9');light.addColorStop(.56,'#fff2ce18');light.addColorStop(1,'transparent')
     art.globalCompositeOperation='source-atop';art.fillStyle=light;art.fillRect(0,0,cw,ch)
    }
    art.globalCompositeOperation='source-over'
@@ -81,7 +83,7 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
    if(round!==cycle){cycle=round;tip=null;particles=[];fired=0}
    ctx.clearRect(0,0,w,h)
    if(time<0||time>duration){particles=[];return}
-   const p=Math.pow(time/duration,speed==='slow'?1.22:speed==='fast'?.82:1),s=sparkWriteFrame(p)
+   const p=Math.pow(time/duration,speed==='slow'?1.22:speed==='fast'?.82:1),s=sparkWriteFrame(p,typography)
    drawArt(s,p)
    const target=[left+s.tip[0]*aw,top+s.tip[1]*ah]
    if(p<.64){
@@ -111,6 +113,6 @@ export default function SparkWrittenYear({src,cfg,compact,preview}){
   }
   frame=requestAnimationFrame(tick)
   return()=>{cancelAnimationFrame(frame);observer.disconnect();ctx.clearRect(0,0,w,h)}
- },[src,repeat,duration,size,position,speed,color,trailColor,intensity,brightness,saturation,hue,compact,preview])
+ },[src,repeat,duration,size,position,speed,color,trailColor,intensity,brightness,saturation,hue,artVariant,compact,preview])
  return <canvas className="fx-spark-written-year" ref={ref} aria-hidden="true"/>
 }

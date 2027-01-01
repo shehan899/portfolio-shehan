@@ -15,7 +15,8 @@ test('comet launches before tracing the four digits; burst follows tracing and f
 test('legacy year defaults to spark-write, other characters keep their route and invalid routes are rejected',()=>{
  const s=makeSeason(PRESETS[0],Date.now(),'ny')
  assert.equal(resolveEffect(s,'year2027').route,'spark-write')
- assert.equal(resolveEffect(s,'year2027').brightness,116)
+ assert.equal(resolveEffect(s,'year2027').brightness,106)
+ assert.equal(resolveEffect(s,'year2027').size,260)
  assert.equal(normalizeEffectSettings({year2027:{route:'spark-write'}},s,s.effects).errors.length,0)
  assert.ok(normalizeEffectSettings({custom:{route:'spark-write'}},s,s.effects).errors.length)
  assert.equal(resolveEffect({...s,effectSettings:{year2027:{route:'reveal'}}},'year2027').route,'reveal')

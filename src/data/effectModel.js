@@ -11,10 +11,10 @@ export function effectDefaults(season,id){
  const duration=character?(custom?season.assetTravel:isYear&&season.characterTravel===11?8:season.characterTravel):fireworks?Math.min(repeat,Math.ceil(season.fireworkCount*season.fireworkSpacing+4)):15
  return {
   mode:character||fireworks?'timed':'continuous',repeat,duration,
-  color:fireworks?season.fireworkColor:season.accent,intensity:season.intensity,speed:season.speed,opacity:100,scale:fireworks?season.fireworkScale:100,
-  route:custom?season.assetMotion:isYear&&season.characterRoute==='reveal'?'spark-write':season.characterRoute,position:custom?season.assetPosition:season.characterPosition,size:custom?season.assetSize:season.characterSize,trail:season.characterTrail,trailColor:season.characterTrailColor,
+  color:fireworks?season.fireworkColor:isYear?'#F6CE89':season.accent,intensity:season.intensity,speed:season.speed,opacity:100,scale:fireworks?season.fireworkScale:100,
+  route:custom?season.assetMotion:isYear&&season.characterRoute==='reveal'?'spark-write':season.characterRoute,position:custom?season.assetPosition:season.characterPosition,size:custom?season.assetSize:isYear&&season.characterSize===300?260:season.characterSize,trail:season.characterTrail,trailColor:isYear&&season.characterTrailColor==='#FF3DA9'?'#CBEAFF':season.characterTrailColor,
   count:fireworks&&newYear&&season.fireworkCount===4?5:season.fireworkCount,spacing:fireworks&&newYear&&season.fireworkSpacing===2?1.5:season.fireworkSpacing,shape:season.fireworkShape,heartColor:season.fireworkHeartColor,
-  brightness:isYear?116:100,saturation:isYear?122:100,hue:0,artVariant:'vibrant',palettePrimary:'#24D4FF',paletteSecondary:'#FF36B1',paletteTrim:'#FFC56B',
+  brightness:isYear?106:100,saturation:isYear?112:100,hue:0,artVariant:'elegant',palettePrimary:'#FFF6DD',paletteSecondary:'#BCEAFF',paletteTrim:'#F6C77C',
  }
 }
 export const resolveEffect=(season,id)=>({...effectDefaults(season,id),...season.effectSettings?.[id]})
@@ -31,7 +31,7 @@ export function normalizeEffectSettings(input,season,validIds){
   if(!['timed','continuous'].includes(c.mode)||((char||fw)&&c.mode!=='timed'))errors.push(id+': invalid display mode')
   if(!num(c.repeat,5,3600)||!num(c.duration,1,600)||(c.mode==='timed'&&c.duration>c.repeat)|| (char&&(c.duration<3||c.duration>30||c.repeat<c.duration+2))||(fw&&c.duration<4))errors.push(id+': invalid visible duration or repeat timing')
   if(!hex(c.color)||!hex(c.trailColor)||!hex(c.heartColor)||!['low','medium','high'].includes(c.intensity)||!['slow','normal','fast'].includes(c.speed)||!num(c.opacity,20,100)||!num(c.scale,50,160))errors.push(id+': invalid visual settings')
-  if(!routes.includes(c.route)||(c.route==='spark-write'&&id!=='year2027')||!['top','middle','bottom'].includes(c.position)||!num(c.size,60,450)||typeof c.trail!=='boolean'||!num(c.brightness,60,160)||!num(c.saturation,30,200)||!num(c.hue,-180,180)||!['vibrant','gold','custom'].includes(c.artVariant)||!hex(c.palettePrimary)||!hex(c.paletteSecondary)||!hex(c.paletteTrim))errors.push(id+': invalid character appearance')
+  if(!routes.includes(c.route)||(c.route==='spark-write'&&id!=='year2027')||!['top','middle','bottom'].includes(c.position)||!num(c.size,60,450)||typeof c.trail!=='boolean'||!num(c.brightness,60,160)||!num(c.saturation,30,200)||!num(c.hue,-180,180)||!['vibrant','gold','custom','elegant','minimal'].includes(c.artVariant)||!hex(c.palettePrimary)||!hex(c.paletteSecondary)||!hex(c.paletteTrim))errors.push(id+': invalid character appearance')
   if(!num(c.count,1,5)||!num(c.spacing,1,3,false)||!['round','mixed','heart'].includes(c.shape))errors.push(id+': invalid fireworks options')
   data[id]=c
  }
