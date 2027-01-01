@@ -6,7 +6,7 @@ const sample=()=>makeSeason(PRESETS[0],Date.parse('2027-01-01T00:00:00+05:30'),'
 test('independent New Year effects default to frequent fireworks and occasional artwork',()=>{
  const s=sample(),fw=resolveEffect(s,'fireworks'),art=resolveEffect(s,'year2027')
  assert.equal(fw.repeat,15);assert.equal(fw.count,5);assert.equal(art.repeat,120);assert.equal(art.duration,8)
- assert.equal(art.route,'reveal');assert.equal(art.trail,false)
+ assert.equal(art.route,'spark-write');assert.equal(art.trail,false)
 })
 test('all presets and custom animation can independently save effect configuration',()=>{
  for(const [i,preset] of PRESETS.entries()){

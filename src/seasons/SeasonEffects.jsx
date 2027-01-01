@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import RealFireworks from './RealFireworks.jsx'
 import CharacterFlyby from './CharacterFlyby.jsx'
+import SparkWrittenYear from './SparkWrittenYear.jsx'
 import {resolveEffect,normalizeEffectSettings,CHARACTER_IDS} from '../data/effectModel.js'
 import santa from '../assets/seasonal/santa-sleigh.webp'
 import ghost from '../assets/seasonal/moonlit-ghost.webp'
@@ -46,7 +47,8 @@ function SingleEffect({effect,season,compact,fixed}){
  const count=effective==='high'?24:effective==='medium'?16:9
  const speed=cfg.speed==='slow'?1.4:cfg.speed==='fast'?.75:1
  let content
- if(CHARACTER_IDS.includes(effect))content=<CharacterFlyby src={effect==='custom'?season.assetUrl:effect==='sleigh'?santa:effect==='ghost'?ghost:yearArt} route={cfg.route} interval={cfg.repeat} travel={cfg.duration} trail={cfg.trail} accent={cfg.trailColor} position={cfg.position} size={cfg.size} compact={compact} speed={speed} mirror={effect==='sleigh'||effect==='ghost'} preview={!fixed} brightness={cfg.brightness} saturation={cfg.saturation} hue={cfg.hue}/>
+ if(effect==='year2027'&&cfg.route==='spark-write')content=<SparkWrittenYear src={yearArt} cfg={cfg} compact={compact} preview={!fixed}/>
+ else if(CHARACTER_IDS.includes(effect))content=<CharacterFlyby src={effect==='custom'?season.assetUrl:effect==='sleigh'?santa:effect==='ghost'?ghost:yearArt} route={cfg.route} interval={cfg.repeat} travel={cfg.duration} trail={cfg.trail} accent={cfg.trailColor} position={cfg.position} size={cfg.size} compact={compact} speed={speed} mirror={effect==='sleigh'||effect==='ghost'} preview={!fixed} brightness={cfg.brightness} saturation={cfg.saturation} hue={cfg.hue}/>
  else if(effect==='fireworks')content=<RealFireworks accent={cfg.color} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={cfg.repeat} volleys={cfg.count} spacing={cfg.spacing} scale={cfg.scale} shape={cfg.shape} heartColor={cfg.heartColor}/>
  else if(effect==='moonlight')content=<div className="fx-moonlight"><span/></div>
  else if(effect==='heritage')content=<div className="fx-heritage-lights">{[0,1,2].slice(0,effective==='high'?3:effective==='medium'?2:1).map(n=><i key={n}/>)}</div>
