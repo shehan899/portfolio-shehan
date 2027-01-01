@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight, Send, Volume2, VolumeX, Sparkles, X} from 'lucide-react'
 import {usePortfolio} from '../data/portfolioContext.js'
+import OrbiRig from './OrbiRig'
 import {answerPortfolio,starterQuestions} from '../data/portfolioAssistant.js'
-import {enableOrbiAudio,getAudioConstructor,playOrbiCue} from './orbiSound.js'
 
 const MAX_QUESTION=240
 const MAX_MESSAGES=24
@@ -15,22 +15,18 @@ const prompts=[
   {text:'Boop! Want to send Shehan a message?',question:starterQuestions[3],mood:'squish',cue:'squish'},
 ]
 
-export default function PortfolioAssistant({active,onAction}){
+export default function PortfolioAssistant({active,onAction,audio}){
+  const {sound,soundUnavailable,supported,play:playAudio,toggle:toggleAudio}=audio
   const data=usePortfolio()
   const [messages,setMessages]=useState([welcome])
   const [question,setQuestion]=useState('')
   const [reaction,setReaction]=useState({id:0,mood:'greet'})
   const [prompt,setPrompt]=useState(null)
-  const [sound,setSound]=useState(false)
-  const [soundUnavailable,setSoundUnavailable]=useState(false)
   const [interaction,setInteraction]=useState(0)
-  const audio=useRef(null)
-  const enabling=useRef(false)
   const log=useRef(null)
   const input=useRef(null)
   const promptIndex=useRef(0)
   const autoPromptCount=useRef(0)
-  const lastCue=useRef(0)
   const activeRef=useRef(active)
   useEffect(()=>{activeRef.current=active},[active])
   useEffect(()=>{
@@ -41,12 +37,6 @@ export default function PortfolioAssistant({active,onAction}){
 
   function move(mood){setReaction(previous=>({id:previous.id+1,mood}))}
   function interact(){setInteraction(previous=>previous+1)}
-  function cue(kind){
-    if(!activeRef.current||!audio.current||!sound||document.hidden)return
-    const now=performance.now()
-    if(now-lastCue.current<180)return
-    if(playOrbiCue(audio.current,kind))lastCue.current=now
-  }
   function nextPrompt(){
     const item=prompts[promptIndex.current%prompts.length]
     promptIndex.current+=1
@@ -71,38 +61,12 @@ export default function PortfolioAssistant({active,onAction}){
       promptIndex.current+=1
       setPrompt(item);setReaction(previous=>({id:previous.id+1,mood:'greet'}))
       // An idle nudge can make a gentle sound only after the visitor opted in.
-      if(sound&&audio.current?.state==='running')playOrbiCue(audio.current,'prompt')
+      if(sound)playAudio('prompt',{resume:false})
     },28000)
     return ()=>clearTimeout(timer)
-  },[active,question,prompt,interaction,sound])
-  useEffect(()=>()=>{audio.current?.close().catch(()=>{});audio.current=null},[])
-  useEffect(()=>{
-    if(!active&&audio.current?.state==='running')audio.current.suspend().catch(()=>{})
-    // Reopening is caused by a visitor interaction, but sound resumes on the next explicit tap.
-  },[active])
-
-  async function toggleSound(){
-    interact()
-    if(enabling.current)return
-    if(sound){
-      setSound(false);const ctx=audio.current;audio.current=null
-      try{await ctx?.close()}catch{/* already closed */}
-      return
-    }
-    enabling.current=true
-    const ctx=await enableOrbiAudio()
-    enabling.current=false
-    if(!ctx){setSoundUnavailable(true);return}
-    if(!activeRef.current){await ctx.close().catch(()=>{});return}
-    audio.current=ctx;setSound(true);setSoundUnavailable(false)
-    playOrbiCue(ctx,'enable')
-  }
-  function play(kind){
-    const ctx=audio.current
-    if(sound&&ctx?.state==='suspended'&&activeRef.current){
-      ctx.resume().then(()=>{if(audio.current===ctx&&activeRef.current&&!document.hidden)cue(kind)}).catch(()=>{})
-    }else cue(kind)
-  }
+  },[active,question,prompt,interaction,sound,playAudio])
+  function toggleSound(){interact();toggleAudio()}
+  function play(kind){if(activeRef.current)playAudio(kind)}
   function touch(){
     const item=nextPrompt()
     setPrompt(item);move(item.mood);interact();play(item.cue)
@@ -121,12 +85,12 @@ export default function PortfolioAssistant({active,onAction}){
     <div className="assistant-status orbi-stage">
       <button type="button" className={'orbi-mascot mood-'+reaction.mood} aria-label="Play with ORBI" title="Tap ORBI for a reaction" onClick={touch}>
         <span className="orbi-halo" aria-hidden="true"/>
-        <span key={reaction.id} className="orbi-avatar orbi-pose"><img src="./orbit/orbi.webp" width="72" height="72" alt=""/></span>
+        <OrbiRig key={reaction.id} className="orbi-avatar"/>
         <span key={'spark-'+reaction.id} className="orbi-sparkles" aria-hidden="true"><Sparkles size={13}/><Sparkles size={10}/></span>
       </button>
       <div className="orbi-identity"><strong>ORBI</strong><small>Portfolio Guide</small><span className="orbi-invite">Tap me!</span></div>
       <div className="orbi-controls">
-        {getAudioConstructor()&&<button type="button" aria-label={sound?'Mute ORBI sounds':'Enable ORBI sounds'} aria-pressed={sound} title={sound?'Sound on':'Sound off'} onClick={toggleSound}>{sound?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>}
+        {supported&&<button type="button" aria-label={sound?'Mute ORBI sounds':'Enable ORBI sounds'} aria-pressed={sound} title={sound?'Sound on':'Sound off'} onClick={toggleSound}>{sound?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>}
 
       </div>
     </div>

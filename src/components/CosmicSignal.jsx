@@ -2,6 +2,8 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { MessageCircleMore, X, Mail } from 'lucide-react'
 import ContactForm from './ContactForm'
 import PortfolioAssistant from './PortfolioAssistant'
+import RoamingOrbi from './RoamingOrbi'
+import {useOrbiAudio} from './useOrbiAudio'
 import {navigateToSection} from '../utils/navigation'
 import './signal.css'
 
@@ -41,7 +43,8 @@ function getSafeInsets(el) {
   }
 }
 
-function CosmicSignal() {
+function CosmicSignal({suspended=false}) {
+  const audio=useOrbiAudio()
   const dialog = useRef(null)
   const launcher = useRef(null)
   const timer = useRef()
@@ -355,14 +358,6 @@ function CosmicSignal() {
   }
 
   useEffect(() => {
-    const atlas=new Image()
-    let mounted=true
-    atlas.onload=()=>{if(mounted)document.documentElement.classList.add('orbi-poses-ready')}
-    atlas.src='./orbit/orbi-poses.webp'
-    return ()=>{mounted=false;atlas.onload=null;document.documentElement.classList.remove('orbi-poses-ready')}
-  },[])
-
-  useEffect(() => {
     const restored = readSavedPosition()
     if (restored) {
       savedAbs.current = restored
@@ -373,42 +368,6 @@ function CosmicSignal() {
     }
 
     let resizeRaf = 0
-    let lookRaf = 0
-    let browseTimer = 0
-    let lastScrollY = scrollY
-    let lastBrowseAt = 0
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    // Pointer-aware pet gaze: transform-only, capped at one update per frame.
-    function onLook(e) {
-      if (e.pointerType !== 'mouse' || motion.matches || document.hidden || dialog.current?.open || drag.current.active || lookRaf) return
-      const x=e.clientX,y=e.clientY
-      lookRaf=requestAnimationFrame(()=>{
-        lookRaf=0
-        const btn=launcher.current
-        if(!btn)return
-        const r=btn.getBoundingClientRect(), dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2)
-        const near=Math.hypot(dx,dy)<520
-        btn.style.setProperty('--orbi-look-y',near?Math.max(-18,Math.min(18,dx/14))+'deg':'0deg')
-        btn.style.setProperty('--orbi-look-x',near?Math.max(-10,Math.min(10,-dy/18))+'deg':'0deg')
-      })
-    }
-    function onPointerLeave(){
-      launcher.current?.style.setProperty('--orbi-look-y','0deg')
-      launcher.current?.style.setProperty('--orbi-look-x','0deg')
-    }
-    function onBrowse(){
-      const now=performance.now(), y=scrollY, delta=y-lastScrollY
-      if(Math.abs(delta)<18)return
-      lastScrollY=y
-      if(motion.matches||dialog.current?.open||drag.current.active||document.hidden||now-lastBrowseAt<850)return
-      lastBrowseAt=now
-      launcher.current?.setAttribute('data-browsing',delta>0?'down':'up')
-      clearTimeout(browseTimer)
-      browseTimer=setTimeout(()=>launcher.current?.removeAttribute('data-browsing'),700)
-    }
-    window.addEventListener('pointermove',onLook,{passive:true})
-    document.addEventListener('pointerleave',onPointerLeave)
-    window.addEventListener('scroll',onBrowse,{passive:true})
     function onViewportChange() {
       if (resizeRaf) return
       resizeRaf = requestAnimationFrame(() => {
@@ -429,11 +388,6 @@ function CosmicSignal() {
       clearTimeout(timer.current)
       if (rafId.current) cancelAnimationFrame(rafId.current)
       if (resizeRaf) cancelAnimationFrame(resizeRaf)
-      if(lookRaf)cancelAnimationFrame(lookRaf)
-      clearTimeout(browseTimer)
-      window.removeEventListener('pointermove',onLook)
-      document.removeEventListener('pointerleave',onPointerLeave)
-      window.removeEventListener('scroll',onBrowse)
       setOpenClasses(false)
       window.removeEventListener('resize', onViewportChange)
       window.removeEventListener('orientationchange', onViewportChange)
@@ -446,8 +400,8 @@ function CosmicSignal() {
     <>
       <button
         type="button"
-        className="signal orbi-pet"
-        aria-label="Open ORBI pet assistant and contact options (drag to reposition)"
+        className="signal"
+        aria-label="Open contact form and Ask ORBI (drag to reposition)"
         aria-haspopup="dialog"
         aria-controls="connect"
         ref={launcher}
@@ -458,14 +412,12 @@ function CosmicSignal() {
         onClick={handleClick}
       >
         <span className="signal-device">
-          <span className="orbi-pet-shadow" aria-hidden="true"/>
-          <span className="orbi-pet-look">
-            <span className="orbi-pet-body orbi-pose"><img src="./orbit/orbi.webp" width="80" height="80" decoding="async" draggable={false} alt=""/></span>
-          </span>
+          <img src="./orbit/cosmic-signal.webp" width="80" height="80" decoding="async" draggable={false} alt=""/>
           <MessageCircleMore className="signal-chat" aria-hidden="true" />
         </span>
-        <span className="signal-label">ORBI · Chat</span>
+        <span className="signal-label">Let&apos;s Connect</span>
       </button>
+      <RoamingOrbi active={!isOpen&&!suspended} audio={audio}/>
       <dialog
         ref={dialog}
         id="connect"
@@ -507,7 +459,7 @@ function CosmicSignal() {
           <button type="button" role="tab" id="contact-tab" data-tab="contact" aria-selected={tab==='contact'} aria-controls="contact-panel" tabIndex={tab==='contact'?0:-1} onClick={()=>chooseTab('contact')}><Mail size={17} aria-hidden="true"/> Contact Me</button>
         </div>
         <div id="assistant-panel" role="tabpanel" aria-labelledby="assistant-tab" hidden={tab!=='assistant'}>
-          <PortfolioAssistant active={isOpen&&tab==='assistant'} onAction={assistantAction}/>
+          <PortfolioAssistant active={isOpen&&tab==='assistant'} onAction={assistantAction} audio={audio}/>
         </div>
         <div id="contact-panel" role="tabpanel" aria-labelledby="contact-tab" hidden={tab!=='contact'}>
           <p className="assistant-contact-intro">Have a project in mind? I&apos;d love to hear from you.</p>

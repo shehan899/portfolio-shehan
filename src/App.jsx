@@ -107,7 +107,7 @@ export default function App() {
           <Contact />
         </main>
         <Footer onNavigate={handleNavigate} onOpenCV={openCV} />
-        <CosmicSignal />
+        <CosmicSignal suspended={intro||!!project||cv} />
         {intro && (
           <button type="button" className="skip" onClick={() => setIntro(false)}>
             Skip intro

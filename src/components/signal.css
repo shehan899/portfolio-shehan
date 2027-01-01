@@ -535,3 +535,125 @@ html.connect-open {
 #connect[open] #assistant-panel:not([hidden]) .orbi-nudge{transform-origin:top left;animation:orbi-question-pop .24s cubic-bezier(.25,.75,.3,1) both}
 @keyframes orbi-question-pop{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#connect[open] #assistant-panel:not([hidden]) .orbi-nudge{animation:none!important}}
+
+/* Separate, silent-by-default decorative roaming pet; the original chat launcher stays intact. */
+.roaming-orbi{--sat:env(safe-area-inset-top);--sar:env(safe-area-inset-right);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);position:fixed;z-index:24;width:104px;height:112px;isolation:isolate;pointer-events:none;visibility:hidden;touch-action:pan-y}
+.roaming-orbi[data-phase="entering"],.roaming-orbi[data-phase="visible"],.roaming-orbi[data-phase="leaving"]{visibility:visible}
+.roaming-orbi[data-phase="visible"],.roaming-orbi[data-phase="entering"]{pointer-events:auto}
+.roam-touch{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;grid-template-rows:1fr auto;place-items:center;padding:1px 0 5px;background:none;border:none;cursor:pointer;border-radius:15px}
+.roam-touch:focus-visible,.roam-audio:focus-visible{outline:2px solid #b2efff;outline-offset:2px}
+.roam-pose{width:88px;height:88px;transform-origin:50% 80%;filter:drop-shadow(0 5px 9px #07152b6e)}
+.roam-name{font-size:10px;line-height:16px;letter-spacing:.12em;font-weight:650;color:#d0f5ff;text-shadow:0 1px 7px #000;background:#071523b5;padding:0 7px;border-radius:10px}
+.roam-audio{position:absolute;right:0;bottom:5px;min-width:44px;height:44px;display:grid;place-items:center;border:1px solid #a3dff050;border-radius:50%;background:#10283cd9;color:#b4eaff;opacity:0;pointer-events:none;transform:scale(.78);transition:opacity .18s,transform .18s;z-index:2}
+.roam-audio.shown,.roam-audio:focus-visible{opacity:1;pointer-events:auto;transform:scale(1)}
+.roam-audio[aria-pressed="true"]{color:#b2f3d7}
+.roam-dust{position:absolute;inset:0;pointer-events:none;z-index:2}
+.roam-dust i{position:absolute;left:50%;top:75%;height:4px;width:4px;border-radius:50%;background:#c1f4ff;box-shadow:0 0 6px #90e5ff;opacity:0}
+.roaming-orbi[data-phase="entering"] .roam-touch{animation:roam-arrive .43s cubic-bezier(.2,.7,.25,1) both}
+.roaming-orbi[data-phase="leaving"] .roam-touch{animation:roam-vanish .39s ease-in both}
+.roaming-orbi[data-phase="entering"] .roam-dust i{animation:roam-dust-up .58s ease-out both;animation-delay:calc(var(--i)*18ms)}
+.roaming-orbi[data-phase="leaving"] .roam-dust i{animation:roam-dust-away .4s ease-out both;animation-delay:calc(var(--i)*12ms)}
+@keyframes roam-arrive{0%{opacity:0;transform:translateY(-12px) scale(.55)}55%{opacity:1;transform:translateY(1px) scale(1.08,.96)}100%{opacity:1;transform:none}}
+@keyframes roam-vanish{to{opacity:0;transform:translateY(7px) scale(.6)}}
+@keyframes roam-dust-up{0%{opacity:0;transform:translate(0,12px) scale(.4)}22%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+@keyframes roam-dust-away{0%{opacity:.9;transform:translate(0,-20px)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) * .6)) scale(.25)}}
+.roaming-orbi .roam-pose{animation:orbi-pet-performance 8s ease-in-out infinite}
+.orbi-poses-ready .roaming-orbi .roam-pose::after{animation:orbi-pet-poses 8s steps(1,end) infinite}
+.roaming-orbi.mood-hop .roam-pose{animation:orbi-hop .74s ease-out both}
+.roaming-orbi.mood-dance .roam-pose{animation:orbi-wiggle .7s ease-in-out 2}
+.roaming-orbi.mood-squish .roam-pose{animation:orbi-squish .64s ease-in-out both}
+.roaming-orbi.mood-wave .roam-pose{animation:orbi-greet .64s ease-out both}
+.roaming-orbi.mood-walk .roam-pose{animation:orbi-orbit .85s ease-out both}
+.orbi-poses-ready .roaming-orbi.mood-hop .roam-pose::after{animation:none;background-position:66.6667% 100%}
+.orbi-poses-ready .roaming-orbi.mood-dance .roam-pose::after{animation:none;background-position:33.3333% 100%}
+.orbi-poses-ready .roaming-orbi.mood-squish .roam-pose::after{animation:none;background-position:33.3333% 0%}
+.orbi-poses-ready .roaming-orbi.mood-wave .roam-pose::after{animation:none;background-position:66.6667% 0%}
+.orbi-poses-ready .roaming-orbi.mood-walk .roam-pose::after{animation:orbi-walk-frames .4s steps(1,end) 3}
+.roaming-orbi[data-phase="hidden"] .roam-pose,.roaming-orbi[data-phase="hidden"] .roam-pose::after{animation-play-state:paused}
+.site.connect-open .roaming-orbi,html.menu-open .roaming-orbi{visibility:hidden;pointer-events:none}
+@media(max-width:700px){.roaming-orbi{width:88px;height:100px}.roam-pose{width:76px;height:76px}.roam-audio{right:-2px;bottom:2px}}
+@media(max-height:450px){.roaming-orbi{width:76px;height:86px}.roam-pose{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){.roaming-orbi *,.roaming-orbi .roam-pose::after{animation:none!important;transform:none!important;transition:none!important}.roam-dust{display:none}}
+
+/* Continuous articulated ORBI rig. Separate alpha-cutout parts, no sprite swaps or rectangular backdrop. */
+.orbi-rig{position:relative;display:block;aspect-ratio:1;isolation:isolate;pointer-events:none;--cycle:8s;overflow:visible}
+.orbi-rig span{position:absolute;display:block;pointer-events:none;will-change:transform}
+.orbi-rig span img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.orbi-rig .rig-body{width:84%;height:84%;left:8%;top:1%;z-index:2;transform-origin:50% 78%;animation:rig-body-cycle var(--cycle) ease-in-out infinite}
+.orbi-rig .rig-arm{width:24%;height:22%;top:48%;z-index:3;animation:rig-arm-cycle var(--cycle) ease-in-out infinite}
+.orbi-rig .rig-arm-left{left:5%;--dir:-1;transform-origin:83% 25%}
+.orbi-rig .rig-arm-right{right:3%;--dir:1;transform-origin:17% 25%}
+.orbi-rig .rig-arm-left img{scale:-1 1}
+.orbi-rig .rig-foot{width:24%;height:23%;bottom:4%;z-index:1;transform-origin:50% 10%;animation:rig-foot-cycle var(--cycle) ease-in-out infinite}
+.orbi-rig .rig-foot-left{left:29%;--dir:-1}
+.orbi-rig .rig-foot-right{right:22%;--dir:1}
+.orbi-rig .rig-foot-left img{scale:-1 1}
+.roaming-orbi{height:100px;width:104px;background:transparent;border:none;box-shadow:none}
+.roam-touch{display:grid;place-items:center;grid-template-rows:1fr;padding:0;background:transparent;border:none;box-shadow:none}
+.roam-pose.orbi-rig{width:94px;height:94px;filter:drop-shadow(0 4px 7px #04162c40);animation:rig-world-cycle var(--cycle) ease-in-out infinite}
+.roam-audio{bottom:1px;right:-1px}
+#connect .orbi-avatar.orbi-rig{width:72px;height:72px;--cycle:11s}
+#connect .orbi-avatar.orbi-rig span{display:block}
+@media(max-width:700px){.roaming-orbi{width:88px;height:88px}.roam-pose.orbi-rig{width:84px;height:84px}}
+@media(max-height:450px){.roaming-orbi{width:76px;height:76px}.roam-pose.orbi-rig{width:72px;height:72px}}
+@keyframes rig-world-cycle{0%,14%,36%,64%,86%,100%{transform:none}20%,32%{transform:translateY(4px)}42%{transform:translateX(-5px)}48%{transform:translateX(0)}54%{transform:translateX(6px)}60%{transform:translateX(0)}68%,76%{transform:translateY(-3px) rotate(-5deg)}72%{transform:translateY(1px) rotate(5deg)}80%{transform:translateY(-11px)}84%{transform:translateY(-5px)}}
+@keyframes rig-body-cycle{
+  0%,14%,36%,64%,86%,100%{transform:none}
+  7%{transform:translateY(-2%) scale(.99,1.03)}
+  20%,32%{transform:translateY(7%) scale(1.06,.91)}
+  42%,54%{transform:translateY(-3%) rotate(-4deg)}
+  48%,60%{transform:translateY(0) rotate(4deg)}
+  68%,76%{transform:rotate(-6deg) scale(1.02,.98)}
+  72%{transform:rotate(6deg) scale(.98,1.04)}
+  79%{transform:scale(1.12,.88)}81%{transform:scale(.94,1.09)}
+  84%{transform:scale(1.08,.93)}
+  90%,94%{transform:rotate(-3deg)}
+}
+@keyframes rig-arm-cycle{
+  0%,14%,36%,64%,86%,100%{transform:none}
+  7%{transform:rotate(calc(var(--dir)*8deg))}
+  20%,32%{transform:translateY(12%) rotate(calc(var(--dir)*17deg))}
+  42%,54%{transform:rotate(calc(var(--dir)*-35deg)) translateY(-5%)}
+  48%,60%{transform:rotate(calc(var(--dir)*35deg)) translateY(7%)}
+  67%,75%{transform:rotate(calc(var(--dir)*-66deg)) translateY(-8%)}
+  71%,77%{transform:rotate(calc(var(--dir)*-25deg))}
+  80%,84%{transform:rotate(calc(var(--dir)*-55deg)) translateY(-12%)}
+  89%,93%{transform:rotate(calc(var(--dir)*-48deg))}
+  91%,95%{transform:rotate(calc(var(--dir)*-20deg))}
+}
+@keyframes rig-foot-cycle{
+  0%,14%,36%,64%,86%,100%{transform:none}
+  20%,32%{transform:translateY(6%) translateX(calc(var(--dir)*25%)) scale(1.13,.89)}
+  42%,54%{transform:translateY(calc(var(--dir)*-20%)) rotate(calc(var(--dir)*-22deg))}
+  48%,60%{transform:translateY(calc(var(--dir)*20%)) rotate(calc(var(--dir)*22deg))}
+  68%,76%{transform:translateX(calc(var(--dir)*10%)) rotate(calc(var(--dir)*-14deg))}
+  72%{transform:translateY(-15%) rotate(calc(var(--dir)*16deg))}
+  80%,84%{transform:translateX(calc(var(--dir)*15%)) rotate(calc(var(--dir)*-20deg))}
+}
+.mood-hop .orbi-rig .rig-body,.mood-reply .orbi-rig .rig-body{animation:rig-hop-body .74s ease-out both}
+.mood-hop .orbi-rig .rig-arm,.mood-reply .orbi-rig .rig-arm{animation:rig-hop-arm .74s ease-out both}
+.mood-hop .orbi-rig .rig-foot,.mood-reply .orbi-rig .rig-foot{animation:rig-hop-foot .74s ease-out both}
+@keyframes rig-hop-body{0%,100%{transform:none}20%{transform:scale(1.15,.83)}44%{transform:scale(.91,1.12)}70%{transform:scale(1.11,.89)}}
+@keyframes rig-hop-arm{0%,100%{transform:none}42%{transform:translateY(-13%) rotate(calc(var(--dir)*-60deg))}75%{transform:rotate(calc(var(--dir)*15deg))}}
+@keyframes rig-hop-foot{0%,100%{transform:none}45%{transform:rotate(calc(var(--dir)*-30deg)) translateX(calc(var(--dir)*15%))}}
+.mood-dance .orbi-rig .rig-body,.mood-wiggle .orbi-rig .rig-body{animation:rig-dance-body .65s ease-in-out 2}
+.mood-dance .orbi-rig .rig-arm,.mood-wiggle .orbi-rig .rig-arm{animation:rig-dance-arm .65s ease-in-out 2}
+.mood-dance .orbi-rig .rig-foot,.mood-wiggle .orbi-rig .rig-foot{animation:rig-dance-foot .65s ease-in-out 2}
+@keyframes rig-dance-body{0%,100%{transform:none}25%{transform:rotate(-8deg) translateY(-4%)}75%{transform:rotate(8deg) translateY(-4%)}}
+@keyframes rig-dance-arm{0%,100%{transform:none}25%{transform:rotate(calc(var(--dir)*-75deg))}75%{transform:rotate(calc(var(--dir)*-20deg))}}
+@keyframes rig-dance-foot{0%,100%{transform:none}25%{transform:translateY(calc(var(--dir)*-24%)) rotate(calc(var(--dir)*18deg))}75%{transform:translateY(calc(var(--dir)*24%)) rotate(calc(var(--dir)*-18deg))}}
+.mood-squish .orbi-rig .rig-body{animation:rig-sit-body 1.15s ease-in-out both}
+.mood-squish .orbi-rig .rig-arm{animation:rig-sit-arm 1.15s ease-in-out both}
+.mood-squish .orbi-rig .rig-foot{animation:rig-sit-foot 1.15s ease-in-out both}
+@keyframes rig-sit-body{0%,100%{transform:none}25%,75%{transform:translateY(8%) scale(1.1,.88)}}
+@keyframes rig-sit-arm{0%,100%{transform:none}25%,75%{transform:translateY(16%) rotate(calc(var(--dir)*20deg))}}
+@keyframes rig-sit-foot{0%,100%{transform:none}25%,75%{transform:translateX(calc(var(--dir)*28%)) translateY(8%) scale(1.15,.88)}}
+.mood-greet .orbi-rig .rig-arm-right,.mood-wave .orbi-rig .rig-arm-right{animation:rig-wave .55s ease-in-out 2}
+.mood-greet .orbi-rig .rig-arm-left,.mood-wave .orbi-rig .rig-arm-left{animation:none}
+@keyframes rig-wave{0%,100%{transform:none}25%,75%{transform:rotate(-65deg) translateY(-6%)}50%{transform:rotate(-36deg)}}
+.mood-walk .orbi-rig .rig-foot,.mood-orbit .orbi-rig .rig-foot{animation:rig-walk-foot .44s ease-in-out 3}
+.mood-walk .orbi-rig .rig-arm,.mood-orbit .orbi-rig .rig-arm{animation:rig-walk-arm .44s ease-in-out 3}
+@keyframes rig-walk-foot{0%,100%{transform:none}25%{transform:translateY(calc(var(--dir)*-22%)) rotate(calc(var(--dir)*-24deg))}75%{transform:translateY(calc(var(--dir)*22%)) rotate(calc(var(--dir)*24deg))}}
+@keyframes rig-walk-arm{0%,100%{transform:none}25%{transform:rotate(calc(var(--dir)*-32deg))}75%{transform:rotate(calc(var(--dir)*32deg))}}
+.roaming-orbi[data-phase="hidden"] .orbi-rig span,.roaming-orbi[data-phase="leaving"] .orbi-rig span{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.orbi-rig,.orbi-rig span{animation:none!important;transform:none!important;transition:none!important}}
