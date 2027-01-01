@@ -34,17 +34,17 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
   const burst=(x,y,heart)=>{
    const spread=Math.min(w,h)*(preview?.27:compact?.22:.27)*scale/100
    for(let i=0;i<count;i++){
-    const angle=2*Math.PI*i/count+(Math.random()-.5)*.19
-    const inner=i%5===0;const velocity=spread*(inner?.32+Math.random()*.25:.65+Math.random()*.67)/1.2
+    const angle=2*Math.PI*(i+(Math.random()-.5)*1.45)/count
+    const inner=i%5===0;const velocity=spread*(inner?.20+Math.random()*.32:.42+Math.random()*.76)/1.25
     // Pink heart is a true shaped pyrotechnic bloom, not a continuous path.
     const t=2*Math.PI*i/count+(Math.random()-.5)*.045
     const hx=16*Math.pow(Math.sin(t),3)/16
     const hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17
     const ring=inner?.61+Math.random()*.19:.94+Math.random()*.10
-    const vx=heart?hx*spread*1.02*ring:Math.cos(angle)*velocity
-    const vy=heart?hy*spread*1.02*ring:Math.sin(angle)*velocity
+    const vx=heart?hx*spread*.72*ring:Math.cos(angle)*velocity
+    const vy=heart?hy*spread*.72*ring:Math.sin(angle)*velocity
     const colours=heart?rose:palette
-    particles.push({x,y,vx,vy,age:0,life:heart?2.4+Math.random()*.65:2.1+Math.random()*1.05,colour:colours[i%colours.length],weight:heart?.62+Math.random()*.85:.75+Math.random()*1.1,inner,heart})
+    particles.push({x,y,vx,vy,age:0,life:heart?2.4+Math.random()*.65:2.1+Math.random()*1.05,colour:colours[i%colours.length],weight:heart?.58+Math.random()*.80:.58+Math.random()*.95,inner,heart,twinkle:Math.random()*Math.PI*2})
    }
    if(particles.length>cap)particles=particles.slice(-cap)
   }
@@ -74,14 +74,23 @@ export default function RealFireworks({accent,intensity,speed,compact,preview,re
     const px=p.x,py=p.y
     p.vx*=Math.pow(.63,dt);p.vy=p.vy*Math.pow(.63,dt)+18*dt
     p.x+=p.vx*dt;p.y+=p.vy*dt
-    const fade=Math.pow(1-p.age/p.life,1.25)*Math.min(1,p.age/.13)
-    const tail=p.heart?Math.min(.115,.025+p.age*.035):Math.min(.22,.035+p.age*.06)
-    ctx.globalAlpha=fade*(p.heart?.34:.50)
-    ctx.strokeStyle=p.colour;ctx.lineWidth=p.weight*3.1;ctx.lineCap='round'
+    const fade=Math.pow(1-p.age/p.life,p.heart?.85:1.1)*Math.min(1,p.age/.14)*(0.91+.09*Math.sin(p.twinkle+p.age*14))
+    const tail=p.heart?Math.min(.062,.016+p.age*.022):Math.min(.17,.03+p.age*.045)
+    // Tapered photographic exposure: diffuse outer glow, dim trail, fine luminous core.
+    ctx.strokeStyle=p.colour;ctx.lineCap='round'
+    ctx.globalAlpha=fade*.21;ctx.lineWidth=p.weight*4.3
+    ctx.beginPath();ctx.moveTo(px-p.vx*tail*.70,py-p.vy*tail*.70);ctx.lineTo(p.x,p.y);ctx.stroke()
+    ctx.globalAlpha=fade*.46;ctx.lineWidth=p.weight*1.45
     ctx.beginPath();ctx.moveTo(px-p.vx*tail,py-p.vy*tail);ctx.lineTo(p.x,p.y);ctx.stroke()
-    ctx.globalAlpha=fade*.98;ctx.lineWidth=p.weight*1.13
-    ctx.beginPath();ctx.moveTo(px-p.vx*tail*.8,py-p.vy*tail*.8);ctx.lineTo(p.x,p.y);ctx.stroke()
-    ctx.fillStyle='#fff3d7';ctx.globalAlpha=fade*.95;ctx.fillRect(p.x-.85,p.y-.85,1.7,1.7)
+    ctx.globalAlpha=fade*.95;ctx.lineWidth=p.weight*.75
+    ctx.beginPath();ctx.moveTo(px-p.vx*tail*.24,py-p.vy*tail*.24);ctx.lineTo(p.x,p.y);ctx.stroke()
+    ctx.globalAlpha=fade*.23;ctx.fillStyle=p.colour;ctx.beginPath();ctx.arc(p.x,p.y,p.weight*2.65,0,Math.PI*2);ctx.fill()
+    ctx.globalAlpha=fade*.95;ctx.fillStyle=p.heart?'#ffe0ef':'#fff6dc';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.4,p.weight*.55),0,Math.PI*2);ctx.fill()
+    if(p.inner||p.heart){
+     ctx.globalAlpha=fade*.32;ctx.fillStyle=p.colour
+     const spark=1+Math.sin(p.twinkle+p.age*9)*.35
+     ctx.fillRect(p.x-Math.sin(p.twinkle)*7,p.y-Math.cos(p.twinkle)*5,spark,spark)
+    }
    }
    ctx.globalAlpha=1
    particles=particles.filter(p=>p.age<p.life)
