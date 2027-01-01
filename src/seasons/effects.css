@@ -92,12 +92,10 @@
 
 .fx-spark-written-year{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
-/* Vivid paper lantern pairs hang from a shared cord in available screen space. */
+/* Two independent, subtle festival lanterns near the Contact action. */
 .fx-hanging-lanterns{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.fx-koodu-pair{position:absolute;display:flex;align-items:flex-start;justify-content:center;gap:8px;padding-top:12px;transition:left .65s ease,top .65s ease,opacity .35s;pointer-events:none}
-.fx-koodu-tie{position:absolute;left:0;top:0;width:100%;height:18px}
-.fx-koodu{position:relative;flex:none;width:var(--pair-size);transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
-.fx-koodu-small{width:calc(var(--pair-size)*.86);margin-top:8px}
+.fx-koodu-single{position:absolute;transition:left .45s ease,top .45s ease,opacity .35s;pointer-events:none}
+.fx-koodu{position:relative;width:100%;transform-origin:50% 0;animation:fx-koodu-sway calc(var(--koodu-duration)*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
 .fx-koodu-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--koodu-tone) 35%,transparent))}
 .fx-koodu-fringe{transform-origin:60px 110px;animation:fx-koodu-fringe calc(4.8s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}
 .fx-koodu-side-fringe{transform-origin:60px 81px;animation:fx-koodu-side-fringe calc(5.6s*var(--fx-speed)) var(--koodu-delay) ease-in-out infinite}

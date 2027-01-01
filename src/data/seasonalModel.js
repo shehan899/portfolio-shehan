@@ -5,7 +5,7 @@ export const EFFECTS=[
  {id:'fireworks',name:'Celestial fireworks',description:'Layered rocket bursts with glowing trails'},
  {id:'snow',name:'Snowfall',description:'Slow, layered snow crystals'},
  {id:'sleigh',name:'Santa’s sleigh',description:'A silver and red illustrated sleigh flyby'},
- {id:'lanterns',name:'Vesak lanterns',description:'Vivid Sri Lankan paper koodu pairs with long swaying fringe'},
+ {id:'lanterns',name:'Vesak lanterns',description:'Two softly swaying Sri Lankan paper koodu near Contact'},
  {id:'petals',name:'Avurudu blossoms',description:'Soft golden and coral petals'},
  {id:'meteor',name:'Shooting stars',description:'Silver trails across the night sky'},
  {id:'oil-lamps',name:'Oil lamp glow',description:'Natural amber flames and soft light pools'},

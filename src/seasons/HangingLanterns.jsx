@@ -1,17 +1,17 @@
 import {useEffect,useId,useRef,useState} from 'react'
-import {planLanternPairs} from './lanternPlacement.js'
+import {planLanterns} from './lanternPlacement.js'
 
-const CLASSIC=['#1EAEF2','#F23A48','#FFE638','#25CC95','#A25AF1','#FF803B']
+const CLASSIC=['#1EAEF2','#F23A48']
 // Faceted, illuminated paper Atapattam with plain coloured faces and a long
 // moving tissue fringe, inspired by Sri Lankan handmade festival decorations.
-function PaperLantern({index,tone,small=false}){
+function PaperLantern({index,tone}){
  const uid=useId(),face=uid+'-face',edge=uid+'-edge',ribbon=uid+'-ribbon',glow=uid+'-glow'
  const url=id=>'url(#'+id+')'
  const strand=i=>{
   const x=25+i*3.08,end=269+(i%5)*7+(i%2)*12,bend=(i%5-2)*4,width=1.9+(i%4)*.2
   return `M${x} 110 C${x-2} 143 ${x+4} 168 ${x+bend} 199 C${x+bend+6} 225 ${x+bend-6} ${end-23} ${x+bend+4} ${end} L${x+bend+4+width} ${end-1} C${x+bend-6+width} ${end-23} ${x+bend+6+width} 225 ${x+bend+width} 199 C${x+4+width} 168 ${x-2+width} 143 ${x+width} 110Z`
  }
- return <div className={'fx-koodu '+(small?'fx-koodu-small':'')} style={{'--koodu-tone':tone,'--koodu-delay':(-index*1.27)+'s','--koodu-duration':(5.5+(index%4)*.53)+'s'}}>
+ return <div className="fx-koodu" style={{'--koodu-tone':tone,'--koodu-delay':(-index*1.27)+'s','--koodu-duration':(5.5+(index%4)*.53)+'s'}}>
   <svg viewBox="0 0 120 314" className="fx-koodu-art" aria-hidden="true">
    <defs>
     <radialGradient id={face} cx="47%" cy="44%" r="73%"><stop stopColor="color-mix(in srgb,var(--koodu-tone) 63%,#fff)"/><stop offset=".50" stopColor="var(--koodu-tone)"/><stop offset="1" stopColor="color-mix(in srgb,var(--koodu-tone) 67%,#102133)"/></radialGradient>
@@ -41,12 +41,12 @@ function PaperLantern({index,tone,small=false}){
 function occupied(box,fixed){
  const root=fixed?document.querySelector('.site'):box.closest('.fx-preview')
  if(!root)return []
- const selectors=fixed?'.site > header, main h1, main h2, main h3, main p, main .availability, main .fx-greeting, main .actions, main dl, main a, main button, main input, main textarea, .signal, .orbi-roamer, footer':'.fx-preview-text'
+ const selectors=fixed?'.site > header, main h1, main h2, main h3, main p, main .availability, main .fx-greeting, main .actions, main dl, main a, main button, main input, main textarea, .signal, .orbi-roamer, footer':'.fx-preview-text > span,.fx-preview-text h3,.fx-preview-text .fx-greeting'
  const frame=box.getBoundingClientRect(),obstacles=[]
  for(const elem of root.querySelectorAll(selectors)){
   const b=elem.getBoundingClientRect()
   if(!b.width||!b.height||b.bottom<frame.top||b.top>frame.bottom||b.right<frame.left||b.left>frame.right)continue
-  const textOnly=elem.matches('h1,h2,h3,p,.availability,.fx-greeting')
+  const textOnly=elem.matches('h1,h2,h3,p,span,.availability,.fx-greeting')
   const range=textOnly?document.createRange():null
   if(range)range.selectNodeContents(elem)
   const rects=range?[...range.getClientRects()]:[b]
@@ -54,9 +54,9 @@ function occupied(box,fixed){
  }
  return obstacles
 }
-export default function HangingLanterns({pairCount,compact,fixed,scale=100,palette='classic',color='#1EAEF2',color2='#F23A48',color3='#FFE638'}){
+export default function HangingLanterns({compact,fixed,scale=100,palette='classic',color='#1EAEF2',color2='#F23A48'}){
  const holder=useRef(null),[layout,setLayout]=useState([])
- const tones=palette==='custom'?[color,color2,color3]:CLASSIC
+ const tones=palette==='custom'?[color,color2]:CLASSIC
  useEffect(()=>{
   const box=holder.current;if(!box)return
   let timer=0,disposed=false
@@ -65,7 +65,11 @@ export default function HangingLanterns({pairCount,compact,fixed,scale=100,palet
    const {width,height}=box.getBoundingClientRect()
    const header=fixed?document.querySelector('.site > header')?.getBoundingClientRect():null
    const top=header?Math.max(0,header.bottom-box.getBoundingClientRect().top):0
-   const next=planLanternPairs({width,height,count:pairCount,compact,preview:!fixed,top,scale:scale/100,blocked:occupied(box,fixed)})
+   const contact=fixed?document.querySelector('.site > header #links a:last-child')?.getBoundingClientRect():null
+   const menu=fixed?document.querySelector('.site > header .toggle')?.getBoundingClientRect():null
+   const control=contact?.width&&contact?.height?contact:menu?.width&&menu?.height?menu:null
+   const anchorX=control?control.left+control.width/2-box.getBoundingClientRect().left:width*.88
+   const next=planLanterns({width,height,anchorX,compact,preview:!fixed,top,scale:scale/100,blocked:occupied(box,fixed)})
    setLayout(old=>JSON.stringify(old)===JSON.stringify(next)?old:next)
   }
   const queue=()=>{if(disposed)return;clearTimeout(timer);timer=setTimeout(measure,180)}
@@ -74,12 +78,10 @@ export default function HangingLanterns({pairCount,compact,fixed,scale=100,palet
   window.addEventListener('resize',queue);if(fixed)window.addEventListener('scroll',queue,{passive:true})
   document.fonts?.ready.then(queue)
   return()=>{disposed=true;clearTimeout(timer);observer.disconnect();window.removeEventListener('resize',queue);window.removeEventListener('scroll',queue)}
- },[pairCount,compact,fixed,scale])
+ },[compact,fixed,scale])
  return <div className="fx-hanging-lanterns" ref={holder} aria-hidden="true">
-  {layout.map((pair,i)=><div className="fx-koodu-pair" key={i} style={{left:pair.x,top:pair.y,width:pair.width,'--pair-size':pair.size+'px',opacity:pair.opacity}}>
-   <svg className="fx-koodu-tie" viewBox="0 0 150 18" preserveAspectRatio="none"><path d="M75 0L37 13M75 0L115 13" fill="none" stroke="#d2c5a5" strokeWidth=".65" strokeOpacity=".63"/></svg>
-   <PaperLantern index={i*2} tone={tones[i*2%tones.length]}/>
-   <PaperLantern index={i*2+1} tone={tones[(i*2+1)%tones.length]} small/>
+  {layout.map((lantern,i)=><div className="fx-koodu-single" key={i} style={{left:lantern.x,top:lantern.y,width:lantern.width,opacity:lantern.opacity}}>
+   <PaperLantern index={i} tone={tones[i%tones.length]}/>
   </div>)}
  </div>
 }
