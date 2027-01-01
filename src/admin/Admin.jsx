@@ -94,7 +94,13 @@ export default function Admin(){
     })
     return()=>subscription.unsubscribe()
   },[])
-  const choose=key=>{setSection(key);setMenu(false)}
+  useEffect(()=>{
+    if(!menu)return
+    const onKey=e=>{if(e.key==='Escape')setMenu(false)}
+    window.addEventListener('keydown',onKey)
+    return()=>window.removeEventListener('keydown',onKey)
+  },[menu])
+  const choose=key=>{setSection(key);setMenu(false);window.scrollTo({top:0,behavior:'instant'})}
   const applyLoaded=r=>{setDraft(r.data);setSaved(clone(r.data));setRevision(r.revision);setPublished(r.publishedRevision);setHistory(r.history)}
   const authenticate=async(email,password)=>{
     setBusy(true);setError('')
@@ -141,12 +147,13 @@ export default function Admin(){
   const current=navigation.find(([key])=>key===section)
   const stats=[['Projects',draft.projectsData.length,'projectsData',FolderKanban],['Experience',draft.experienceData.length,'experienceData',BriefcaseBusiness],['Courses & certificates',draft.educationAndCertifications.certifications.length,'educationAndCertifications',GraduationCap],['Skills',Object.values(draft.skillsData).flat().length,'skillsData',Code2]]
   return <div className="ad-shell">
-    <aside className={'ad-sidebar '+(menu?'ad-mobile-open':'')}><div className="ad-brand"><img className="ad-mark" src="../favicon.svg?v=4" alt="" /><div>ORBITAL <small>COMMAND CENTER</small></div><button className="ad-mobile-toggle ad-icon" onClick={()=>setMenu(false)} aria-label="Close navigation"><X/></button></div>
+    {menu&&<button className="ad-menu-backdrop" aria-label="Close navigation menu" onClick={()=>setMenu(false)} />}
+    <aside id="ad-navigation" aria-label="Admin navigation" className={'ad-sidebar '+(menu?'ad-mobile-open':'')}><div className="ad-brand"><img className="ad-mark" src="../favicon.svg?v=4" alt="" /><div>ORBITAL <small>COMMAND CENTER</small></div><button className="ad-mobile-toggle ad-icon" onClick={()=>setMenu(false)} aria-label="Close navigation"><X/></button></div>
       <div className="ad-sidebar-label">MANAGEMENT</div><nav>{navigation.map(([key,label,Icon])=><button key={key} onClick={()=>choose(key)} className={section===key?'ad-active':''} aria-current={section===key?'page':undefined}><Icon size={19}/><span>{label}</span></button>)}</nav>
       <div className="ad-sidebar-footer"><span className="ad-status-dot"/>{demo?'Local demo':'Owner session'}<button onClick={signOut}><LogOut size={17}/> Sign out</button></div>
     </aside>
     <main className="ad-main">
-      <header className="ad-topbar"><button className="ad-mobile-toggle ad-icon" onClick={()=>setMenu(true)} aria-label="Open navigation"><Menu/></button><div><small>PORTFOLIO STUDIO</small><h1>{current?.[1]}</h1></div><div className="ad-top-actions"><a href={standalonePreview?"https://shehankavinda.com/":"../"} target="_blank" rel="noopener noreferrer" className="ad-secondary"><Globe size={16}/> View live site <ArrowUpRight size={14}/></a><button onClick={preview} className="ad-secondary"><Eye size={17}/> Preview draft</button><button className="ad-primary" disabled={busy} onClick={save}><Save size={17}/> Save draft</button></div></header>
+      <header className="ad-topbar"><button className="ad-mobile-toggle ad-icon" onClick={()=>setMenu(true)} aria-label="Open navigation" aria-expanded={menu} aria-controls="ad-navigation"><Menu/></button><div className="ad-heading"><small>PORTFOLIO STUDIO</small><h1>{current?.[1]}</h1></div><div className="ad-top-actions"><a href={standalonePreview?"https://shehankavinda.com/":"../"} target="_blank" rel="noopener noreferrer" className="ad-secondary"><Globe size={16}/> View live site <ArrowUpRight size={14}/></a><button onClick={preview} className="ad-secondary"><Eye size={17}/> Preview draft</button><button className="ad-primary" disabled={busy} onClick={save}><Save size={17}/> Save draft</button></div></header>
       <div className="ad-workspace">
         <div className="ad-statebar"><span className="ad-pill"><span className="ad-status-dot"/>{demo?'LOCAL DEMO — not connected':'Authenticated owner'}</span><span>Draft {revision||'new'} · Live {published||'bundled'}</span><span className={dirty?'ad-unsaved':''}>{dirty?'Unsaved changes':'No unsaved changes'}</span></div>
         {error&&<div className="ad-error" role="alert">{error}<button className="ad-icon" onClick={()=>setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
