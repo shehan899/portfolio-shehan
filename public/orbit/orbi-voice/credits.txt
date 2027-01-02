@@ -1,0 +1,5 @@
+ORBI miniature pet personality: 24 original short lines in four local time periods.
+Synthesized locally with the higher-register Kiki preset of KittenTTS Mini 0.8 (Apache-2.0 model): https://huggingface.co/KittenML/kitten-tts-mini-0.8
+Engine: https://github.com/KittenML/KittenTTS
+Original soft harmonic ambience was composed for this project; no existing song or real person's voice imitation.
+The clips are softly leveled and lightly pitch-shaped according to the daily mood. No live speech service or model is shipped.

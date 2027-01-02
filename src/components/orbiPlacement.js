@@ -34,3 +34,26 @@ export function choosePetSlot(slots,blocked,textRects,previousId=null){
   const oldIndex=slots.findIndex(slot=>slot.id===previousId)
   return pool.sort((a,b)=>((slots.findIndex(s=>s.id===a.id)-oldIndex+slots.length)%slots.length)-((slots.findIndex(s=>s.id===b.id)-oldIndex+slots.length)%slots.length))[0]
 }
+
+// Thought clouds sit above the pet and never intercept controls. Reposition to
+// another safe pet slot if there is insufficient headroom at its current edge.
+export function thoughtPlacement({view,size,insets={},header=68,blocked=[],textRects=[]},current){
+ const width=Math.min(view.w-24,view.w<700?176:196),height=view.w<700?99:108
+ if(width<140)return null
+ const left=view.x+Math.max(10,insets.left||0),right=view.x+view.w-Math.max(10,insets.right||0)
+ const ceiling=view.y+Math.max(header+5,insets.top||0)
+ const candidates=[current,...petSlots(view,size,insets,header).filter(s=>s.id!==current.id)].filter(Boolean)
+ const valid=[]
+ for(const slot of candidates){
+  if(blocked.some(b=>overlap(slot,b)>0))continue
+  const x=clamp(slot.x+slot.w/2-width/2,left,right-width),y=slot.y-height-14
+  const box={x,y,w:width,h:height}
+  if(y<ceiling||blocked.some(b=>overlap(box,b)>0))continue
+  const score=textRects.reduce((n,b)=>n+overlap(box,b),0)/(width*height)
+  valid.push({slot,x:x-slot.x,y:y-slot.y,width,height,tail:clamp(slot.x+slot.w/2-x,22,width-22),score})
+ }
+ valid.sort((a,b)=>a.score-b.score)
+ // Stay where the person touched if reasonable; otherwise use clean space.
+ const same=valid.find(v=>v.slot.id===current.id)
+ return same&&same.score<=.25?same:valid[0]||null
+}

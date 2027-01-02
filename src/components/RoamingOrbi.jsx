@@ -1,9 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
 import {Volume2,VolumeX} from 'lucide-react'
 import OrbiRig from './OrbiRig'
-import {choosePetSlot,overlap,petSlots} from './orbiPlacement.js'
+import {choosePetSlot,overlap,petSlots,thoughtPlacement} from './orbiPlacement.js'
+import {questionAt,daypart,moodDuration,idleMood} from './orbiQuestions.js'
+import {useOrbiVoice} from './useOrbiVoice.js'
+import OrbiThought from './OrbiThought.jsx'
 
-const touchMoods=[{mood:'hop',cue:'hop'},{mood:'dance',cue:'wiggle'},{mood:'squish',cue:'squish'},{mood:'wave',cue:'tap'},{mood:'walk',cue:'orbit'}]
 const EMPTY={phase:'hidden',slot:null}
 function rectangle(node,pad=0){
   const r=node.getBoundingClientRect()
@@ -25,9 +27,12 @@ function measure(root){
   return {view,size,insets,header,blocked,textRects}
 }
 
-export default function RoamingOrbi({active,audio}){
-  const root=useRef(null), sequence=useRef(0), previous=useRef(null)
-  const touchTimer=useRef(), moodTimer=useRef()
+export default function RoamingOrbi({active}){
+  const root=useRef(null), sequence=useRef({period:null,index:0}), previous=useRef(null)
+  const [part,setPart]=useState(()=>daypart())
+  const touchTimer=useRef(), moodTimer=useRef(), lastTouch=useRef(-1000)
+  const voice=useOrbiVoice()
+  const [thought,setThought]=useState(null)
   const [pet,setPet]=useState(EMPTY)
   const [motionLess,setMotionLess]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [paused,setPaused]=useState(false)
@@ -41,6 +46,9 @@ export default function RoamingOrbi({active,audio}){
   const stable=active&&!paused
   const onScreen=stable&&pet.phase!=='hidden'&&pet.phase!=='leaving'&&Boolean(pet.slot)
   const held=hovered||focused||touching
+  const stopVoice=voice.stop
+  useEffect(()=>{const update=()=>setPart(daypart());const timer=setInterval(update,30000);document.addEventListener('visibilitychange',update);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update)}},[])
+  useEffect(()=>{if(!stable)stopVoice()},[stable,stopVoice])
 
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)')
@@ -65,7 +73,7 @@ export default function RoamingOrbi({active,audio}){
 
   useEffect(()=>{
     if(!stable){
-      const t=setTimeout(()=>{setPet(EMPTY);setHovered(false);setFocused(false);setTouching(false);setSoundControl(false)},0)
+      const t=setTimeout(()=>{setPet(EMPTY);setHovered(false);setFocused(false);setTouching(false);setSoundControl(false);setThought(null)},0)
       return ()=>clearTimeout(t)
     }
     let t
@@ -92,7 +100,8 @@ export default function RoamingOrbi({active,audio}){
     function check(){
       clearTimeout(t)
       t=setTimeout(()=>{
-        if(held)return
+        if(thought){setThought(null);stopVoice();setTouching(false)}
+        if(held&&!thought)return
         const {view,blocked}=measure(root.current)
         const r=pet.slot
         if(r.x<view.x||r.y<view.y||r.x+r.w>view.x+view.w||r.y+r.h>view.y+view.h||blocked.some(p=>overlap(r,p)>0)){
@@ -104,19 +113,28 @@ export default function RoamingOrbi({active,audio}){
     window.addEventListener('resize',check,{passive:true})
     window.visualViewport?.addEventListener('resize',check)
     return()=>{clearTimeout(t);window.removeEventListener('scroll',check);window.removeEventListener('resize',check);window.visualViewport?.removeEventListener('resize',check)}
-  },[stable,onScreen,pet.slot,held,motionLess])
+  },[stable,onScreen,pet.slot,held,motionLess,thought,stopVoice])
 
   function touch(){
-    if(!onScreen)return
-    const item=touchMoods[sequence.current%touchMoods.length];sequence.current+=1
+    if(!onScreen||performance.now()-lastTouch.current<650)return
+    lastTouch.current=performance.now()
+    const hour=new Date().getHours(),period=daypart(hour)
+    setPart(period)
+    if(sequence.current.period!==period)sequence.current={period,index:0}
+    const item=questionAt(sequence.current.index,hour);sequence.current.index+=1
+    const placement=thoughtPlacement(measure(root.current),pet.slot)
     setMood(item.mood);setReaction(n=>n+1);setTouching(true);setSoundControl(true)
-    audio.play(item.cue)
+    if(placement){
+      if(placement.slot.id!==pet.slot.id){previous.current=placement.slot.id;setPet({phase:'visible',slot:placement.slot})}
+      setThought({question:item,placement,key:sequence.current.period+'-'+sequence.current.index})
+      voice.speak(item.id)
+    }else{setThought(null);voice.stop()}
     clearTimeout(touchTimer.current);clearTimeout(moodTimer.current)
-    moodTimer.current=setTimeout(()=>setMood('idle'),1450)
-    touchTimer.current=setTimeout(()=>{setTouching(false);setSoundControl(false)},4000)
+    moodTimer.current=setTimeout(()=>setMood('idle'),moodDuration(item.mood))
+    touchTimer.current=setTimeout(()=>{setThought(null);setTouching(false);setSoundControl(false)},Math.max(period==='night'?3900:3500,item.text.length*55+2200))
   }
   const visiblePhase=stable?pet.phase:'hidden'
-  return <div ref={root} className={'roaming-orbi mood-'+mood} data-phase={visiblePhase} data-slot={pet.slot?.id||''} aria-hidden={!onScreen||undefined} inert={!onScreen||undefined}
+  return <div ref={root} className={'roaming-orbi mood-'+mood} data-daypart={part} data-rest={mood==='idle'?idleMood(part):''} data-phase={visiblePhase} data-slot={pet.slot?.id||''} aria-hidden={!onScreen||undefined} inert={!onScreen||undefined}
     style={{left:pet.slot?.x??-300,top:pet.slot?.y??-300}}
     onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(true)}} onPointerLeave={()=>setHovered(false)}
     onFocusCapture={e=>setFocused(e.target.matches(':focus-visible'))} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
@@ -124,6 +142,8 @@ export default function RoamingOrbi({active,audio}){
     <button type="button" className="roam-touch" aria-label="Play with roaming ORBI" tabIndex={onScreen?0:-1} onClick={touch}>
       <OrbiRig key={reaction} className="roam-pose"/>
     </button>
-    {audio.supported&&<button type="button" className={'roam-audio'+(soundControl||hovered||focused?' shown':'')} aria-label={audio.sound?'Mute roaming ORBI sounds':'Enable roaming ORBI sounds'} aria-pressed={audio.sound} tabIndex={onScreen?0:-1} onClick={audio.toggle} title={audio.sound?'Sound on':'Sound off'}>{audio.sound?<Volume2 size={16}/>:<VolumeX size={16}/>}</button>}
+    {!thought&&onScreen&&part==='night'&&mood==='idle'&&<span className="roam-sleep-sparks" aria-hidden="true"><i>z</i><i>z</i></span>}
+    {thought&&onScreen&&<OrbiThought key={thought.key} question={thought.question} placement={thought.placement} reduced={motionLess}/>}
+    {voice.supported&&<button type="button" className={'roam-audio'+(soundControl||hovered||focused?' shown':'')} aria-label={!voice.muted?'Mute pet ORBI voice':'Enable pet ORBI voice'} aria-pressed={!voice.muted} tabIndex={onScreen?0:-1} onClick={voice.toggle} title={!voice.muted?'Pet voice on':'Pet voice off'}>{!voice.muted?<Volume2 size={16}/>:<VolumeX size={16}/>}</button>}
   </div>
 }

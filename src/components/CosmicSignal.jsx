@@ -417,7 +417,7 @@ function CosmicSignal({suspended=false}) {
         </span>
         <span className="signal-label">Let&apos;s Connect</span>
       </button>
-      <RoamingOrbi active={!isOpen&&!suspended} audio={audio}/>
+      <RoamingOrbi active={!isOpen&&!suspended}/>
       <dialog
         ref={dialog}
         id="connect"
