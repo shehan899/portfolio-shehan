@@ -93,7 +93,7 @@ test('season presets express their own traditions rather than reusing a heart mo
  const preset=name=>PRESETS.find(p=>p.name===name)
  assert.deepEqual(preset('Christmas').effects,['snow','sleigh'])
  assert.deepEqual(preset('Vesak').effects,['lanterns','oil-lamps'])
- assert.deepEqual(preset('Sinhala & Tamil New Year').effects,['petals','oil-lamps'])
+ assert.deepEqual(preset('Sinhala & Tamil New Year').effects,['avurudu-sun','erabadu','koha'])
  assert.ok(preset('Poson').effects.includes('lanterns'))
  assert.ok(preset('Halloween').effects.includes('ghost'))
  assert.ok(preset('Eid').effects.includes('moonlight'))

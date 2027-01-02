@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import AvuruduDawn from './AvuruduDawn.jsx'
 import RealFireworks from './RealFireworks.jsx'
 import CharacterFlyby from './CharacterFlyby.jsx'
 import HangingLanterns from './HangingLanterns.jsx'
@@ -54,6 +55,7 @@ function EffectWindow({mode,duration,repeat,children}){
 function SingleEffect({effect,season,compact,fixed}){
  const cfg=resolveEffect(season,effect)
  const yearArt=useArtworkSource(cfg,effect==='year2027')
+ if(effect==='koha'&&season.effects.includes('erabadu'))return null
  if(normalizeEffectSettings({[effect]:cfg},season,[effect]).errors.length)return null
  const effective=compact?'low':cfg.intensity
  const count=effective==='high'?24:effective==='medium'?16:9
@@ -64,6 +66,9 @@ function SingleEffect({effect,season,compact,fixed}){
  else if(effect==='fireworks')content=<RealFireworks accent={cfg.color} intensity={effective} speed={speed} compact={compact} preview={!fixed} repeat={cfg.repeat} volleys={cfg.count} spacing={cfg.spacing} scale={cfg.scale} shape={cfg.shape} heartColor={cfg.heartColor}/>
  else if(effect==='snow')content=<Snowfall compact={compact} intensity={cfg.intensity}/>
  else if(effect==='lanterns')content=<HangingLanterns compact={compact} fixed={fixed} scale={cfg.scale} palette={cfg.lanternPalette} color={cfg.color} color2={cfg.lanternColor2}/>
+ else if(effect==='avurudu-sun')content=<AvuruduDawn effect={effect} cfg={cfg} fixed={fixed} compact={compact}/>
+ else if(effect==='erabadu')content=<AvuruduDawn effect={effect} cfg={cfg} fixed={fixed} compact={compact} birdCfg={season.effects.includes('koha')?resolveEffect(season,'koha'):null}/>
+ else if(effect==='koha')content=<AvuruduDawn effect='erabadu' cfg={resolveEffect(season,'erabadu')} fixed={fixed} compact={compact} birdCfg={{...cfg,opacity:100,mode:'continuous'}}/>
  else if(effect==='moonlight')content=<div className="fx-moonlight"><span/></div>
  else if(effect==='heritage')content=<div className="fx-heritage-lights">{[0,1,2].slice(0,effective==='high'?3:effective==='medium'?2:1).map(n=><i key={n}/>)}</div>
  else if(effect==='oil-lamps')content=<div className="fx-oil-lamps">{[0,1,2].slice(0,compact||effective==='low'?2:3).map(n=><i key={n} style={{'--lamp-x':(n===0?8:n===1?83:48)+'%','--lamp-delay':(-n*1.1)+'s'}}><span/></i>)}</div>
