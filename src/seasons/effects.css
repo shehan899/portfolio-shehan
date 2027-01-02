@@ -106,3 +106,29 @@
 .fx-sleigh-wake{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* April's cinematic dawn is drawn in independent transparent layers. */
 .fx-avurudu{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+/* Minimal Valentine’s: one small constellation at a time, no images or canvas. */
+.fx-starlight-field,.fx-rose-quartz,.fx-rose-rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.fx-starlight-heart{position:absolute;display:block;pointer-events:none;opacity:0;animation:fx-heart-appear var(--heart-interval) linear both}
+.fx-starlight-point{opacity:calc(var(--star-bright)*var(--point-alpha));animation:fx-star-heart-twinkle var(--star-twinkle) var(--star-delay) ease-in-out infinite alternate}
+.environment > .fx-starlight-field{z-index:2}
+@keyframes fx-heart-appear{0%{opacity:0}28%,72%{opacity:1}100%{opacity:0}}
+@keyframes fx-star-heart-twinkle{0%{opacity:calc(var(--star-bright)*var(--point-alpha)*.45)}60%{opacity:calc(var(--star-bright)*var(--point-alpha))}100%{opacity:calc(var(--star-bright)*var(--point-alpha)*.75)}}
+.fx-rose-rim-halo{filter:blur(5px);opacity:.50}
+/* A soft, persistent rose atmosphere behind all content, independent of the heart. */
+.site.season-rose-quartz .environment::after,.fx-rose-sky-preview{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 76% 41%,color-mix(in srgb,var(--season-rose-quartz,#F6B7C9) 17%,transparent) 0%,color-mix(in srgb,var(--season-rose-quartz,#F6B7C9) 7%,transparent) 31%,transparent 68%),
+    radial-gradient(ellipse at 95% 87%,color-mix(in srgb,var(--season-rose-quartz,#F6B7C9) 10%,transparent),transparent 55%);
+}
+.site.season-rose-quartz .environment::after{opacity:var(--season-rose-glow-opacity,1);z-index:1}
+@media(max-width:700px){
+  .site.season-rose-quartz .environment::after,.fx-rose-sky-preview{
+    background:radial-gradient(ellipse at 87% 38%,color-mix(in srgb,var(--season-rose-quartz,#F6B7C9) 14%,transparent),color-mix(in srgb,var(--season-rose-quartz,#F6B7C9) 5%,transparent) 35%,transparent 72%),
+      radial-gradient(ellipse at 100% 83%,color-mix(in srgb,var(--season-rose-quartz,#F6B7C9) 8%,transparent),transparent 61%);
+  }
+}
+/* Keep primary action and navigation accents, without changing layout or normal text. */
+.site.season-rose-quartz #hero .primary{background:var(--season-rose-quartz-ui,var(--ice));color:#071321}
+.site.season-rose-quartz #hero .primary:hover{background:color-mix(in srgb,var(--season-rose-quartz-ui,var(--ice)) 65%,white)}
+.site.season-rose-quartz #hero .quick-hero-link,.site.season-rose-quartz #links .quick-portfolio-link,.site.season-rose-quartz #links [aria-current],.site.season-rose-quartz #links a:hover{color:color-mix(in srgb,var(--season-rose-quartz-ui,var(--ice)) 85%,white)}
+.site.season-rose-quartz #hero .actions button:hover{border-color:var(--season-rose-quartz)}

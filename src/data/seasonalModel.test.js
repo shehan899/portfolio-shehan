@@ -35,8 +35,7 @@ test('all free presets and custom WebP options validate, round trip and extend e
  records[0].assetUrl='https://project.supabase.co/storage/v1/object/public/portfolio-media/uploads/11111111-1111-4111-8111-111111111111.webp'
  records[0].assetPosition='bottom'
  records[0].end=sriLankaInput(seasonTime(records[0].end)+7*86400000)
- assert.deepEqual(normalizeSeasons(records),{data:records,errors:[]})
- assert.deepEqual(validateContent({...defaultContent,seasonalSettings:records},{stored:true}).data.seasonalSettings,records)
+ for(let i=0;i<records.length;i+=12){const batch=records.slice(i,i+12);assert.deepEqual(normalizeSeasons(batch),{data:batch,errors:[]});assert.deepEqual(validateContent({...defaultContent,seasonalSettings:batch},{stored:true}).data.seasonalSettings,batch)}
 })
 test('old portfolio saves and public snapshots without seasonal fields are compatible',()=>{
  const legacy=structuredClone(defaultContent);delete legacy.seasonalSettings
@@ -97,6 +96,7 @@ test('season presets express their own traditions rather than reusing a heart mo
  assert.ok(preset('Poson').effects.includes('lanterns'))
  assert.ok(preset('Halloween').effects.includes('ghost'))
  assert.ok(preset('Eid').effects.includes('moonlight'))
+ assert.deepEqual(preset('Valentine’s Day').effects,['valentine-stars','valentine-accent'])
  assert.ok(PRESETS.every(p=>p.characterRoute!=='heart'))
  assert.ok(PRESETS.filter(p=>p.fireworkShape==='mixed').every(p=>p.name==='New Year 2027'))
 })

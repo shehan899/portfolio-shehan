@@ -6,6 +6,8 @@ export const EFFECTS=[
  {id:'snow',name:'Snowfall',description:'Slow, layered snow crystals'},
  {id:'sleigh',name:'Santa’s sleigh',description:'A silver and red illustrated sleigh flyby'},
  {id:'lanterns',name:'Vesak lanterns',description:'Two softly swaying Sri Lankan paper koodu near Contact'},
+ {id:'valentine-stars',name:'Starlight heart',description:'One tiny twinkling heart that appears in different safe, empty locations'},
+ {id:'valentine-accent',name:'Rose quartz accent',description:'Soft rose atmosphere in the space background, button accents and a delicate Earth rim glow'},
  {id:'petals',name:'Avurudu blossoms',description:'Soft golden and coral petals'},
  {id:'avurudu-sun',name:'Avurudu sunrise',description:'Golden sunlight rising from behind the curved Earth horizon'},
  {id:'erabadu',name:'Erabadu in the breeze',description:'Realistic red-orange flowering branches swaying in the wind'},
@@ -33,6 +35,7 @@ export const PRESETS=[
  {name:'Independence Day',message:'Happy Independence Day, Sri Lanka',effects:['heritage','fireworks'],accent:'#E2B661'},
  {name:'Esala Season',message:'Wishing you a peaceful Esala season',effects:['oil-lamps','lanterns'],accent:'#F6D09A'},
  {name:'Halloween',message:'A little Halloween magic',effects:['ghost','moonlight','bokeh'],accent:'#D6D2EE',characterRoute:'drift'},
+ {name:'Valentine’s Day',message:'Happy Valentine’s Day!',effects:['valentine-stars','valentine-accent'],accent:'#F6B7C9'},
 ]
 const ids=new Set(EFFECTS.map(e=>e.id))
 const hasControls=text=>[...text].some(char=>char.charCodeAt(0)<32||char.charCodeAt(0)===127)

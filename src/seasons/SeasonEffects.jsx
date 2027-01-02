@@ -1,4 +1,6 @@
 import {useEffect,useState} from 'react'
+import StarlightHeart from './StarlightHeart.jsx'
+import RoseQuartzAccent from './RoseQuartzAccent.jsx'
 import AvuruduDawn from './AvuruduDawn.jsx'
 import RealFireworks from './RealFireworks.jsx'
 import CharacterFlyby from './CharacterFlyby.jsx'
@@ -69,6 +71,8 @@ function SingleEffect({effect,season,compact,fixed}){
  else if(effect==='avurudu-sun')content=<AvuruduDawn effect={effect} cfg={cfg} fixed={fixed} compact={compact}/>
  else if(effect==='erabadu')content=<AvuruduDawn effect={effect} cfg={cfg} fixed={fixed} compact={compact} birdCfg={season.effects.includes('koha')?resolveEffect(season,'koha'):null}/>
  else if(effect==='koha')content=<AvuruduDawn effect='erabadu' cfg={resolveEffect(season,'erabadu')} fixed={fixed} compact={compact} birdCfg={{...cfg,opacity:100,mode:'continuous'}}/>
+ else if(effect==='valentine-stars')content=<StarlightHeart cfg={cfg} compact={compact} fixed={fixed}/>
+ else if(effect==='valentine-accent')content=<RoseQuartzAccent cfg={cfg} fixed={fixed}/>
  else if(effect==='moonlight')content=<div className="fx-moonlight"><span/></div>
  else if(effect==='heritage')content=<div className="fx-heritage-lights">{[0,1,2].slice(0,effective==='high'?3:effective==='medium'?2:1).map(n=><i key={n}/>)}</div>
  else if(effect==='oil-lamps')content=<div className="fx-oil-lamps">{[0,1,2].slice(0,compact||effective==='low'?2:3).map(n=><i key={n} style={{'--lamp-x':(n===0?8:n===1?83:48)+'%','--lamp-delay':(-n*1.1)+'s'}}><span/></i>)}</div>
@@ -77,12 +81,14 @@ function SingleEffect({effect,season,compact,fixed}){
   content=<div className={'fx-particles fx-'+effect}>{Array.from({length:n},(_,i)=><i key={i} style={particleStyle(i,n)}/>)}</div>
  }
  const body=<div className="fx-effect-layer" style={{'--fx-accent':cfg.color,'--fx-speed':speed,'--fx-effect-scale':cfg.scale/100,opacity:cfg.opacity/100}}>{content}</div>
- return CHARACTER_IDS.includes(effect)?body:<EffectWindow mode={cfg.mode} repeat={cfg.repeat} duration={cfg.duration}>{body}</EffectWindow>
+ return CHARACTER_IDS.includes(effect)||effect==='valentine-stars'?body:<EffectWindow mode={cfg.mode} repeat={cfg.repeat} duration={cfg.duration}>{body}</EffectWindow>
 }
 export function EffectCanvas({season,paused=false,fixed=false}){
  const {reduced,visible,compact}=useMotion()
- if(!season||paused||reduced||!visible)return null
- return <div className={'fx-layer '+(fixed?'fx-fixed':'fx-contained')} aria-hidden="true">{season.effects.map(effect=><SingleEffect key={season.id+effect} effect={effect} season={season} compact={compact} fixed={fixed}/>)}{season.assetUrl&&<SingleEffect effect="custom" key={season.id+'custom'} season={season} compact={compact} fixed={fixed}/>}</div>
+ if(!season||paused||!visible)return null
+ const effects=reduced?season.effects.filter(effect=>effect==='valentine-accent'):season.effects
+ if(reduced&&!effects.length)return null
+ return <div className={'fx-layer '+(fixed?'fx-fixed':'fx-contained')} aria-hidden="true">{effects.map(effect=><SingleEffect key={season.id+effect} effect={effect} season={season} compact={compact} fixed={fixed}/>)}{!reduced&&season.assetUrl&&<SingleEffect effect="custom" key={season.id+'custom'} season={season} compact={compact} fixed={fixed}/>}</div>
 }
 // Public greetings are informational only; the owner controls the schedule.
 export function SeasonGreeting({season}){
