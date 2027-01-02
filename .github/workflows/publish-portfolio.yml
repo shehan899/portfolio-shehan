@@ -3,16 +3,18 @@ name: Publish portfolio to gh-pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: portfolio-gh-pages
+  group: portfolio-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     if: github.repository == 'shehan899/portfolio-shehan'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -27,7 +29,7 @@ jobs:
       - run: npm ci
       - name: Security and regression gate
         run: |
-          npm audit --audit-level=high
+          npm audit --audit-level=moderate
           npm run lint
           node --test src/**/*.test.js server/*.test.js
       - run: npm run build
@@ -38,6 +40,29 @@ jobs:
           VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Validate production artifacts
+        run: node scripts/verifyBuildSecurity.js
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: portfolio-dist
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'shehan899/portfolio-shehan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: portfolio-dist
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: gh-pages

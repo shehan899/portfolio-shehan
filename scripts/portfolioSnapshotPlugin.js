@@ -1,3 +1,4 @@
+import {injectSecurityMeta} from './securityPolicy.js'
 import {defaultContent,validateContent} from '../src/data/contentModel.js'
 const DOMAIN='https://shehankavinda.com/'
 const MODULE='virtual:portfolio-published-fallback'
@@ -30,10 +31,7 @@ export function portfolioSnapshotPlugin({build,url='',key=''}){
   async transformIndexHtml(html,ctx){
     if(ctx.filename?.replace(/\\/g,'/') .match(/\/(?:admin|seasons)\/index\.html$/)){
       if(!build)return html
-      // Static GitHub Pages supports a meta CSP; frame-ancestors must be a real HTTP header.
-      const endpoint=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)?' '+url:''
-      const policy=["default-src 'self'","script-src 'self'","style-src 'self' 'unsafe-inline'","img-src 'self' https: data: blob:","font-src 'self' data:","connect-src 'self'"+endpoint,"object-src 'none'","base-uri 'self'","form-action 'self'","frame-src 'none'"].join('; ')
-      return html.replace('<head>','<head>\n  <meta http-equiv="Content-Security-Policy" content="'+policy+'" />\n  <meta name="referrer" content="no-referrer" />')
+      return injectSecurityMeta(html,{url,owner:true})
     }
     const data=await snapshot(), seo=data.seo, info=data.personalInfo
     const quick=ctx.filename?.replace(/\\/g,'/').endsWith('/quick/index.html')
@@ -42,7 +40,8 @@ export function portfolioSnapshotPlugin({build,url='',key=''}){
       out=setMeta(out,'description', seo.description)
       out=setMeta(out,'og:title',info.brandName+' | Quick Portfolio','property')
       out=setMeta(out,'og:description',seo.description,'property')
-      return setMeta(out,'og:image',new URL(seo.image||'orbit/social-preview.jpg',DOMAIN).href,'property')
+      out=setMeta(out,'og:image',new URL(seo.image||'orbit/social-preview.jpg',DOMAIN).href,'property')
+      return build?injectSecurityMeta(out,{url}):out
     }
     const img=new URL(seo.image||'orbit/social-preview.jpg',DOMAIN).href
     let out=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+escapeHtml(seo.title)+'</title>')
@@ -53,7 +52,7 @@ export function portfolioSnapshotPlugin({build,url='',key=''}){
     const schema={'@context':'https://schema.org','@graph':[person,{'@type':'WebSite','@id':DOMAIN+'#website',url:DOMAIN,name:info.brandName+' Portfolio',author:{'@id':person['@id']}},{'@type':'ProfilePage','@id':DOMAIN+'#profilepage',url:DOMAIN,name:seo.title,mainEntity:{'@id':person['@id']},isPartOf:{'@id':DOMAIN+'#website'}}]}
     out=out.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,()=>'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>')
     out=out.replace(/<noscript>[\s\S]*?<\/noscript>/,()=>'<noscript><h1>'+escapeHtml(info.brandName)+' — '+escapeHtml(info.role)+'</h1><p>'+escapeHtml(data.aboutData.bio)+'</p><p>Enable JavaScript to explore the interactive portfolio.</p></noscript>')
-    return out
+    return build?injectSecurityMeta(out,{url,contact:true}):out
   }
  }
 }
